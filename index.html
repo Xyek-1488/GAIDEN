@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тренажёр ДЭ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #18181b);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #27272a);
+      --text-color: var(--tg-theme-text-color, #f4f4f5);
+      --hint-color: var(--tg-theme-hint-color, #a1a1aa);
+      --button-color: var(--tg-theme-button-color, #3b82f6);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --success-color: #22c55e;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.45;
+      padding: 16px;
+      padding-bottom: 40px;
+      min-height: 100vh;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--hint-color);
+    }
+
+    .card {
+      background-color: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+    }
+
+    .card.clickable:active {
+      transform: scale(0.985);
+    }
+
+    .card.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .badge.soon {
+      background: rgba(161, 161, 170, 0.15);
+      color: var(--hint-color);
+    }
+
+    .badge.done {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--button-color);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-bar-fill.complete {
+      background: var(--success-color);
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--secondary-bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--hint-color);
+      transition: all 0.2s ease;
+    }
+
+    .tab.active {
+      background: var(--button-color);
+      color: var(--button-text);
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-color);
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--button-color);
+    }
+
+    .cmd-task {
+      font-size: 14px;
+      color: var(--text-color);
+      margin-bottom: 10px;
+    }
+
+    .device-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .cmd-code {
+      display: block;
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #e4e4e7;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+    }
+
+    .cmd-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .learn-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--hint-color);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .learn-btn.learned {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    /* Trainer styles */
+    .trainer-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--hint-color);
+    }
+
+    .reset-mini-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--hint-color);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reset-mini-btn:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .trainer-textarea {
+      width: 100%;
+      min-height: 84px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text-color);
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .trainer-textarea:focus {
+      border-color: var(--button-color);
+    }
+
+    .hint-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+
+    .feedback-box {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .feedback-box.correct {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+    }
+
+    .feedback-box.wrong {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .trainer-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--button-color);
+      color: var(--button-text);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-color);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="data.js"></script>
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function haptic(type) {
+      if (tg && tg.HapticFeedback) {
+        if (type === 'light') tg.HapticFeedback.impactOccurred('light');
+        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+        if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
+      }
+    }
+
+    const STORAGE_LEARNED = 'de_trainer_learned_v2';
+    const STORAGE_QUIZ = 'de_trainer_quiz_state_v2';
+
+    let learnedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_LEARNED) || '[]'));
+    let quizStates = JSON.parse(localStorage.getItem(STORAGE_QUIZ) || '{}');
+
+    function saveLearned() {
+      localStorage.setItem(STORAGE_LEARNED, JSON.stringify([...learnedSet]));
+    }
+
+    function saveQuizStates() {
+      localStorage.setItem(STORAGE_QUIZ, JSON.stringify(quizStates));
+    }
+
+    function getCmdId(blockId, idx) {
+      return `${blockId}::${idx}`;
+    }
+
+    // State
+    let currentScreen = 'tasks'; // 'tasks' | 'blocks' | 'detail'
+    let selectedTaskId = null;
+    let selectedBlockId = null;
+    let activeTab = 'cheatsheet'; // 'cheatsheet' | 'trainer'
+    let searchQuery = '';
+    let currentHintStep = 0;
+    let lastCheckedResult = null; // null | { ok: boolean, expected: string }
+    let confirmReset = false;
+
+    const appEl = document.getElementById('app');
+
+    function getTasksData() {
+      if (typeof TASKS_DATA !== 'undefined' && Array.isArray(TASKS_DATA)) {
+        return TASKS_DATA;
+      }
+      if (typeof BLOCKS_DATA !== 'undefined' && Array.isArray(BLOCKS_DATA)) {
+        return [
+          {
+            id: 'task1',
+            title: 'Задание 1',
+            description: 'Базовая настройка сети, маршрутизации, NAT, OSPF, DHCP и DNS',
+            blocks: BLOCKS_DATA
+          },
+          { id: 'task2', title: 'Задание 2', description: 'Раздел в разработке', blocks: [] },
+          { id: 'task3', title: 'Задание 3', description: 'Раздел в разработке', blocks: [] }
+        ];
+      }
+      return null;
+    }
+
+    function buildHintText(cmd, step) {
+      const clean = cmd.trim();
+      const words = clean.split(/\s+/);
+      if (words.length <= 1) {
+        // Одно слово: сначала 3 буквы, потом +2 буквы на каждом шаге
+        const charsCount = Math.min(clean.length, 3 + (step - 1) * 2);
+        const shown = clean.slice(0, charsCount);
+        return charsCount >= clean.length ? clean : shown + '...';
+      } else {
+        // Несколько слов: сначала первые 2 слова, потом +1 слово на каждом шаге
+        const wordsCount = Math.min(words.length, 2 + (step - 1));
+        const shown = words.slice(0, wordsCount).join(' ');
+        return wordsCount >= words.length ? clean : shown + ' ...';
+      }
+    }
+
+    function normalizeCmd(str) {
+      return str
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(line => line.trim().replace(/\s+/g, ' '))
+        .filter(line => line.length > 0)
+        .join('\n');
+    }
+
+    function render() {
+      const tasks = getTasksData();
+      if (!tasks) {
+        appEl.innerHTML = `
+          <div class="header">
+            <div class="title">Тренажёр ДЭ</div>
+          </div>
+          <div class="error-banner">
+            Файл <b>data.js</b> не найден или повреждён. Убедись, что файл <code>data.js</code> лежит в той же папке репозитория, что и <code>index.html</code>.
+          </div>
+        `;
+        return;
+      }
+
+      if (currentScreen === 'tasks') {
+        renderTasksScreen(tasks);
+      } else if (currentScreen === 'blocks') {
+        renderBlocksScreen(tasks);
+      } else if (currentScreen === 'detail') {
+        renderDetailScreen(tasks);
+      }
+    }
+
+    function renderTasksScreen(tasks) {
+      let html = `
+        <div class="header">
+          <div class="title">Тренажёр ДЭ</div>
+          <div class="subtitle">Выбери задание для подготовки</div>
+        </div>
+      `;
+
+      tasks.forEach(task => {
+        const hasBlocks = task.blocks && task.blocks.length > 0;
+        let totalCmds = 0;
+        let learnedCmds = 0;
+
+        if (hasBlocks) {
+          task.blocks.forEach(b => {
+            if (b.isSummary) return;
+            b.commands.forEach((_, idx) => {
+              totalCmds++;
+              if (learnedSet.has(getCmdId(b.id, idx))) learnedCmds++;
+            });
+          });
+          if (totalCmds === 0 && task.blocks[0]) {
+            totalCmds = task.blocks[0].commands.length;
+          }
+        }
+
+        const percent = totalCmds > 0 ? Math.round((learnedCmds / totalCmds) * 100) : 0;
+
+        html += `
+          <div class="card ${hasBlocks ? 'clickable' : 'disabled'}" ${hasBlocks ? `onclick="openTask('${task.id}')"` : ''}>
+            <div class="card-top">
+              <div class="card-title">${task.title}</div>
+              ${hasBlocks
+                ? `<span class="badge ${percent === 100 ? 'done' : ''}">${learnedCmds} / ${totalCmds}</span>`
+                : `<span class="badge soon">Скоро</span>`
+              }
+            </div>
+            <div class="subtitle">${task.description || ''}</div>
+            ${hasBlocks ? `
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill ${percent === 100 ? 'complete' : ''}" style="width: ${percent}%"></div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      appEl.innerHTML = html;
+    }
+
+    function renderBlocksScreen(tasks) {
+      const task = tasks.find(t => t.id === selectedTaskId);
+      if (!task) {
+        currentScreen = 'tasks';
+        return render();
+      }
+
+      let html = `
+        <div class="header">
+          <button class="back-btn" onclick="goBackToTasks()">← К заданиям</button>
+          <div class="title">${task.title}</div>
+          <div class="subtitle">Выбери устройство или общий блок</div>
+        </div>
+      `;
+
+      task.blocks.forEach(block => {
+        const total = block.commands.length;
+        let learned = 0;
+        block.commands.forEach((_, idx) => {
+          if (learnedSet.has(getCmdId(block.id, idx))) learned++;
+        });
+        const percent = total > 0 ? Math.round((learned / total) * 100) : 0;
+        const savedQuiz = quizStates[block.id];
+        const hasSavedPos = savedQuiz && savedQuiz.index > 0 && savedQuiz.index < total;
+
+        html += `
+          <div class="card clickable" onclick="openBlock('${block.id}')">
+            <div class="card-top">
+              <div class="card-title">${block.title}</div>
+              <span class="badge ${percent === 100 ? 'done' : ''}">${learned} / ${total}</span>
+            </div>
+            <div class="subtitle">
+              ${block.subtitle || ''}
+              ${hasSavedPos ? ` · <span style="color:#60a5fa">Тренажёр: вопрос ${savedQuiz.index + 1}</span>` : ''}
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill ${percent === 100 ? 'complete' : ''}" style="width: ${percent}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      appEl.innerHTML = html;
+    }
+
+    function renderDetailScreen(tasks) {
+      const task = tasks.find(t => t.id === selectedTaskId);
+      const block = task && task.blocks.find(b => b.id === selectedBlockId);
+      if (!block) {
+        currentScreen = 'blocks';
+        return render();
+      }
+
+      let html = `
+        <div class="header">
+          <button class="back-btn" onclick="goBackToBlocks()">← К списку блоков</button>
+          <div class="title">${block.title}</div>
+          <div class="subtitle">${block.subtitle || ''}</div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab ${activeTab === 'cheatsheet' ? 'active' : ''}" onclick="switchTab('cheatsheet')">Шпаргалка</div>
+          <div class="tab ${activeTab === 'trainer' ? 'active' : ''}" onclick="switchTab('trainer')">Тренажёр</div>
+        </div>
+      `;
+
+      if (activeTab === 'cheatsheet') {
+        html += renderCheatsheet(block);
+      } else {
+        html += renderTrainer(block);
+      }
+
+      appEl.innerHTML = html;
+    }
+
+    function renderCheatsheet(block) {
+      const q = searchQuery.trim().toLowerCase();
+      let listHtml = `
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Поиск по команде или описанию..."
+          value="${escapeHtml(searchQuery)}"
+          oninput="onSearch(this.value)"
+        />
+      `;
+
+      let foundCount = 0;
+      block.commands.forEach((item, idx) => {
+        const hay = `${item.device || ''} ${item.task} ${item.cmd}`.toLowerCase();
+        if (q && !hay.includes(q)) return;
+        foundCount++;
+
+        const cmdId = getCmdId(block.id, idx);
+        const isLearned = learnedSet.has(cmdId);
+
+        listHtml += `
+          <div class="card">
+            ${item.device ? `<div class="device-tag">${escapeHtml(item.device)}</div>` : ''}
+            <div class="cmd-task">${escapeHtml(item.task)}</div>
+            <pre class="cmd-code">${escapeHtml(item.cmd)}</pre>
+            <div class="cmd-actions">
+              <button class="learn-btn ${isLearned ? 'learned' : ''}" onclick="toggleLearned('${block.id}', ${idx})">
+                ${isLearned ? '✓ Выучено' : 'Отметить выученным'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      if (foundCount === 0) {
+        listHtml += `<div class="subtitle" style="text-align:center; padding: 20px;">Ничего не найдено</div>`;
+      }
+
+      return listHtml;
+    }
+
+    function renderTrainer(block) {
+      const total = block.commands.length;
+      if (!quizStates[block.id]) {
+        quizStates[block.id] = { index: 0, correct: 0 };
+        saveQuizStates();
+      }
+      const state = quizStates[block.id];
+
+      if (state.index >= total) {
+        const scorePercent = total > 0 ? Math.round((state.correct / total) * 100) : 0;
+        return `
+          <div class="card" style="text-align:center; padding: 24px 16px;">
+            <div class="title" style="margin-bottom: 8px;">Блок пройден!</div>
+            <div class="subtitle" style="margin-bottom: 18px;">
+              Верных ответов с первой попытки: <b>${state.correct} из ${total}</b> (${scorePercent}%)
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="restartTrainer('${block.id}', true)">
+              Пройти заново
+            </button>
+          </div>
+        `;
+      }
+
+      const currentItem = block.commands[state.index];
+      const hintText = currentHintStep > 0 ? buildHintText(currentItem.cmd, currentHintStep) : '';
+
+      let feedbackHtml = '';
+      if (lastCheckedResult) {
+        if (lastCheckedResult.ok) {
+          feedbackHtml = `
+            <div class="feedback-box correct">
+              <b>Верно!</b> Команда совпала.
+            </div>
+          `;
+        } else {
+          feedbackHtml = `
+            <div class="feedback-box wrong">
+              <div style="margin-bottom:6px;"><b>Есть ошибка.</b> Правильный вариант:</div>
+              <pre class="cmd-code" style="margin-bottom:0;">${escapeHtml(lastCheckedResult.expected)}</pre>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="card">
+          <div class="trainer-header-row">
+            <span>Вопрос <b>${state.index + 1}</b> из <b>${total}</b> (Верно: ${state.correct})</span>
+            ${confirmReset
+              ? `<div style="display:flex; gap:6px;">
+                   <button class="reset-mini-btn" style="color:#f87171; border-color:rgba(239,68,68,0.4);" onclick="restartTrainer('${block.id}', true)">Да, сбросить</button>
+                   <button class="reset-mini-btn" onclick="cancelReset()">Отмена</button>
+                 </div>`
+              : `<button class="reset-mini-btn" onclick="askReset()">Пройти заново</button>`
+            }
+          </div>
+
+          ${currentItem.device ? `<div class="device-tag">${escapeHtml(currentItem.device)}</div>` : ''}
+          <div class="cmd-task" style="font-size:15px; font-weight:500;">${escapeHtml(currentItem.task)}</div>
+
+          ${hintText ? `<div class="hint-box">Подсказка: ${escapeHtml(hintText)}</div>` : ''}
+
+          <textarea
+            id="trainer-input"
+            class="trainer-textarea"
+            placeholder="Введи команду..."
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          ></textarea>
+
+          ${feedbackHtml}
+
+          <div class="trainer-controls">
+            ${!lastCheckedResult || !lastCheckedResult.ok ? `
+              <button class="btn btn-warning" onclick="showHint()">
+                ${currentHintStep === 0 ? 'Подсказка' : 'Ещё подсказка'}
+              </button>
+              <button class="btn btn-primary" onclick="checkAnswer('${block.id}')">Проверить</button>
+            ` : ''}
+            ${lastCheckedResult ? `
+              <button class="btn btn-primary" onclick="nextQuestion('${block.id}')">Дальше →</button>
+            ` : `
+              <button class="btn btn-secondary" onclick="skipQuestion('${block.id}')">Показать ответ</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Navigation & Actions
+    window.openTask = function(taskId) {
+      haptic('light');
+      selectedTaskId = taskId;
+      currentScreen = 'blocks';
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    window.goBackToTasks = function() {
+      haptic('light');
+      currentScreen = 'tasks';
+      selectedTaskId = null;
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    window.openBlock = function(blockId) {
+      haptic('light');
+      selectedBlockId = blockId;
+      currentScreen = 'detail';
+      searchQuery = '';
+      currentHintStep = 0;
+      lastCheckedResult = null;
+      confirmReset = false;
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    window.goBackToBlocks = function() {
+      haptic('light');
+      currentScreen = 'blocks';
+      selectedBlockId = null;
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    window.switchTab = function(tab) {
+      haptic('light');
+      activeTab = tab;
+      currentHintStep = 0;
+      lastCheckedResult = null;
+      confirmReset = false;
+      render();
+    };
+
+    window.onSearch = function(val) {
+      searchQuery = val;
+      const tasks = getTasksData();
+      const task = tasks.find(t => t.id === selectedTaskId);
+      const block = task && task.blocks.find(b => b.id === selectedBlockId);
+      if (!block) return;
+
+      const inputEl = document.querySelector('.search-input');
+      const cursorPos = inputEl ? inputEl.selectionStart : val.length;
+      render();
+      const newInputEl = document.querySelector('.search-input');
+      if (newInputEl) {
+        newInputEl.focus();
+        newInputEl.setSelectionRange(cursorPos, cursorPos);
+      }
+    };
+
+    window.toggleLearned = function(blockId, idx) {
+      haptic('light');
+      const id = getCmdId(blockId, idx);
+      if (learnedSet.has(id)) {
+        learnedSet.delete(id);
+      } else {
+        learnedSet.add(id);
+      }
+      saveLearned();
+      render();
+    };
+
+    window.showHint = function() {
+      haptic('light');
+      const inputEl = document.getElementById('trainer-input');
+      const currentVal = inputEl ? inputEl.value : '';
+      currentHintStep++;
+      render();
+      const newInputEl = document.getElementById('trainer-input');
+      if (newInputEl) {
+        newInputEl.value = currentVal;
+        newInputEl.focus();
+      }
+    };
+
+    window.checkAnswer = function(blockId) {
+      const tasks = getTasksData();
+      const task = tasks.find(t => t.id === selectedTaskId);
+      const block = task.blocks.find(b => b.id === blockId);
+      const state = quizStates[blockId];
+      const item = block.commands[state.index];
+
+      const inputEl = document.getElementById('trainer-input');
+      const userVal = inputEl ? inputEl.value : '';
+      const isOk = normalizeCmd(userVal) === normalizeCmd(item.cmd);
+
+      if (isOk) {
+        haptic('success');
+        if (!lastCheckedResult) {
+          state.correct++;
+          saveQuizStates();
+        }
+        learnedSet.add(getCmdId(blockId, state.index));
+        saveLearned();
+      } else {
+        haptic('error');
+      }
+
+      lastCheckedResult = { ok: isOk, expected: item.cmd };
+      render();
+      const newInputEl = document.getElementById('trainer-input');
+      if (newInputEl) {
+        newInputEl.value = userVal;
+      }
+    };
+
+    window.skipQuestion = function(blockId) {
+      haptic('light');
+      const tasks = getTasksData();
+      const task = tasks.find(t => t.id === selectedTaskId);
+      const block = task.blocks.find(b => b.id === blockId);
+      const state = quizStates[blockId];
+      const item = block.commands[state.index];
+
+      const inputEl = document.getElementById('trainer-input');
+      const userVal = inputEl ? inputEl.value : '';
+
+      lastCheckedResult = { ok: false, expected: item.cmd };
+      render();
+      const newInputEl = document.getElementById('trainer-input');
+      if (newInputEl) {
+        newInputEl.value = userVal;
+      }
+    };
+
+    window.nextQuestion = function(blockId) {
+      haptic('light');
+      const state = quizStates[blockId];
+      state.index++;
+      saveQuizStates();
+      currentHintStep = 0;
+      lastCheckedResult = null;
+      confirmReset = false;
+      render();
+    };
+
+    window.askReset = function() {
+      haptic('light');
+      confirmReset = true;
+      render();
+    };
+
+    window.cancelReset = function() {
+      haptic('light');
+      confirmReset = false;
+      render();
+    };
+
+    window.restartTrainer = function(blockId, confirmed) {
+      if (!confirmed) return;
+      haptic('light');
+      quizStates[blockId] = { index: 0, correct: 0 };
+      saveQuizStates();
+      currentHintStep = 0;
+      lastCheckedResult = null;
+      confirmReset = false;
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
