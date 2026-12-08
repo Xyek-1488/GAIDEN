@@ -3,44 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Тренажёр команд — AU-TEAM</title>
+  <title>Тренажёр команд AU-TEAM</title>
   <style>
     :root {
-      --bg-main: #050507;
+      --bg-body: #050507;
       --bg-card: #101116;
-      --bg-card-hover: #161820;
+      --bg-card-hover: #161821;
       --bg-input: #0a0b0e;
       --border: #1f222b;
+      --border-hover: #2e3340;
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
       --accent: #10b981;
       --accent-hover: #059669;
       --accent-soft: rgba(16, 185, 129, 0.14);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --warning: #f59e0b;
+      --danger-soft: rgba(239, 68, 68, 0.15);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg-main);
+      background-color: var(--bg-body);
       color: var(--text-main);
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       line-height: 1.5;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 16px 60px;
+      padding: 24px 20px 60px;
     }
 
+    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -48,26 +45,30 @@
       align-items: center;
       gap: 16px;
       padding-bottom: 20px;
-      margin-bottom: 24px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      margin-top: 8px;
+      flex-shrink: 0;
     }
 
     .brand h1 {
       font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand h1 span.dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-      display: inline-block;
+      letter-spacing: -0.01em;
     }
 
     .brand p {
@@ -76,14 +77,14 @@
       margin-top: 2px;
     }
 
-    .user-controls {
+    .header-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
-    .badge-user {
+    .badge {
       background: var(--bg-card);
       border: 1px solid var(--border);
       padding: 7px 14px;
@@ -92,57 +93,55 @@
       color: var(--text-muted);
     }
 
-    .badge-user strong {
+    .badge strong {
       color: var(--text-main);
     }
 
     button {
       cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 9px 16px;
-      transition: all 0.18s ease;
       font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
     }
 
-    .btn-primary {
+    button:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+    }
+
+    .btn-accent {
       background: var(--accent);
+      border-color: var(--accent);
       color: #03150e;
     }
 
-    .btn-primary:hover {
+    .btn-accent:hover {
       background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-card-hover);
-      border-color: #2e3340;
+      border-color: var(--accent-hover);
     }
 
     .btn-danger {
       background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.35);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
     }
 
     .btn-danger:hover {
       background: rgba(239, 68, 68, 0.25);
     }
 
-    /* Task Selector */
-    .task-tabs {
+    /* Task Tabs */
+    .tasks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
     .task-card {
@@ -151,13 +150,13 @@
       border-radius: 14px;
       padding: 18px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
       position: relative;
     }
 
     .task-card:hover {
       background: var(--bg-card-hover);
-      border-color: #2c313d;
+      border-color: var(--border-hover);
     }
 
     .task-card.active {
@@ -165,29 +164,29 @@
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 100%);
     }
 
-    .task-card-header {
+    .task-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
     }
 
-    .task-card-title {
+    .task-card h2 {
       font-size: 1.05rem;
       font-weight: 700;
     }
 
-    .task-card-count {
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
+    .task-pct {
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--accent);
-      font-weight: 600;
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .task-card-sub {
-      font-size: 0.82rem;
+    .task-sub {
+      font-size: 0.8rem;
       color: var(--text-muted);
       margin-bottom: 12px;
       display: -webkit-box;
@@ -196,10 +195,10 @@
       overflow: hidden;
     }
 
-    .progress-bar {
+    .progress-track {
       width: 100%;
       height: 6px;
-      background: #1a1d24;
+      background: #1a1d26;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -207,28 +206,28 @@
     .progress-fill {
       height: 100%;
       background: var(--accent);
-      width: 0%;
-      transition: width 0.3s ease;
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
-    /* Blocks Grid */
-    .section-head {
+    /* Section header */
+    .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
     }
 
-    .section-head h2 {
-      font-size: 1.15rem;
+    .section-header h3 {
+      font-size: 1.1rem;
       font-weight: 700;
     }
 
+    /* Blocks list */
     .blocks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 14px;
     }
 
@@ -241,67 +240,55 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      transition: all 0.2s ease;
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
 
     .block-card:hover {
       background: var(--bg-card-hover);
-      border-color: #2f3542;
-      transform: translateY(-2px);
+      border-color: var(--accent);
+      transform: translateY(-1px);
     }
 
     .block-device {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 6px;
       margin-bottom: 8px;
     }
 
     .block-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       margin-bottom: 6px;
     }
 
     .block-desc {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
     .block-footer {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
 
     .block-stats {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    .block-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .block-actions button {
-      flex: 1;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-    }
-
     /* Trainer View */
-    .hidden {
-      display: none !important;
-    }
-
-    .trainer-box {
+    .trainer-panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -310,42 +297,47 @@
 
     .trainer-top {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
-    .step-badge {
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mode-btn.active {
       background: var(--accent-soft);
+      border-color: var(--accent);
       color: var(--accent);
-      padding: 5px 12px;
-      border-radius: 999px;
+    }
+
+    .step-counter {
       font-size: 0.85rem;
-      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
     }
 
-    .task-prompt {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 18px;
-      font-size: 0.98rem;
+    .step-task {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-main);
     }
 
-    .code-editor {
+    .cmd-input {
       width: 100%;
-      min-height: 110px;
+      min-height: 92px;
       background: var(--bg-input);
-      color: #a7f3d0;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px;
+      color: #a7f3d0;
       font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
       font-size: 0.92rem;
       resize: vertical;
@@ -353,51 +345,54 @@
       margin-bottom: 14px;
     }
 
-    .code-editor:focus {
+    .cmd-input:focus {
       border-color: var(--accent);
     }
 
-    .trainer-buttons {
+    .trainer-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+      align-items: center;
     }
 
     .feedback {
       margin-top: 16px;
-      padding: 14px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
       font-size: 0.9rem;
+      display: none;
     }
 
     .feedback.ok {
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       color: #6ee7b7;
     }
 
     .feedback.err {
-      background: var(--danger-soft);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
       color: #fca5a5;
     }
 
     .expected-code {
       margin-top: 10px;
-      background: #050507;
+      background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
+      padding: 10px 12px;
       font-family: "JetBrains Mono", Consolas, monospace;
       font-size: 0.85rem;
       color: #e5e7eb;
       white-space: pre-wrap;
       word-break: break-word;
-      user-select: none;
     }
 
-    /* Cheatsheet View */
-    .cheat-list {
+    /* Cheat Sheet (без кнопки Копировать) */
+    .cheatsheet-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -406,38 +401,49 @@
     .cheat-item {
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 14px 16px;
     }
 
-    .cheat-task {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+    .cheat-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .cheat-desc {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 10px;
     }
 
     .cheat-cmd {
+      background: #050507;
+      border: 1px solid #181a22;
+      border-radius: 8px;
+      padding: 10px 12px;
       font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: #6ee7b7;
       white-space: pre-wrap;
       word-break: break-word;
-      background: #050507;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #181a20;
     }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      display: flex;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 1000;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
     }
 
     .modal {
@@ -449,24 +455,24 @@
       max-width: 420px;
     }
 
-    .modal h3 {
+    .modal h4 {
+      font-size: 1.1rem;
       margin-bottom: 8px;
-      font-size: 1.15rem;
     }
 
     .modal p {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal input {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 11px 14px;
       border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
       font-size: 0.95rem;
       margin-bottom: 14px;
       outline: none;
@@ -476,553 +482,509 @@
       border-color: var(--accent);
     }
 
-    .alert-warn {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: #fcd34d;
-      padding: 14px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      font-size: 0.88rem;
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
     }
+
+    .empty-notice {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-hover);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>Тренажёр команд AU-TEAM</h1>
+          <p>Практика настройки сети, серверов Linux, Samba DC, Ansible и безопасности</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="badge">Студент: <strong id="studentNameDisplay">Гость</strong></div>
+        <button id="changeNameBtn">Сменить имя</button>
+        <button id="resetProgressBtn" class="btn-danger">Сбросить прогресс</button>
+      </div>
+    </header>
 
-<div class="container">
-  <header>
-    <div class="brand">
-      <h1><span class="dot"></span> Тренажёр команд AU-TEAM</h1>
-      <p>Практика настройки сети, серверов Linux, Samba DC, Ansible и безопасности</p>
+    <!-- Карточки 3 заданий -->
+    <div id="tasksGrid" class="tasks-grid"></div>
+
+    <!-- Список блоков выбранного задания -->
+    <div id="blocksSection">
+      <div class="section-header">
+        <h3 id="blocksSectionTitle">Блоки задания</h3>
+      </div>
+      <div id="blocksGrid" class="blocks-grid"></div>
     </div>
-    <div class="user-controls">
-      <div class="badge-user">Студент: <strong id="currentUserLabel">Гость</strong></div>
-      <button class="btn-secondary" id="changeUserBtn">Сменить имя</button>
-      <button class="btn-danger" id="resetProgressBtn">Сбросить прогресс</button>
-    </div>
-  </header>
 
-  <div id="dataWarning" class="alert-warn hidden"></div>
-
-  <!-- DASHBOARD VIEW -->
-  <div id="dashboardView">
-    <div class="task-tabs" id="taskTabs"></div>
-
-    <div class="section-head">
-      <h2 id="currentTaskHeading">Блоки задания</h2>
-      <span id="currentTaskMeta" style="font-size: 0.85rem; color: var(--text-muted);"></span>
-    </div>
-
-    <div class="blocks-grid" id="blocksGrid"></div>
-  </div>
-
-  <!-- TRAINER VIEW -->
-  <div id="trainerView" class="hidden">
-    <div class="trainer-box">
+    <!-- Экран тренировки / шпаргалки -->
+    <div id="trainerSection" class="trainer-panel hidden">
       <div class="trainer-top">
         <div>
-          <div style="font-size: 0.8rem; color: var(--accent); font-weight: 700;" id="trainerBlockDevice"></div>
-          <h2 style="font-size: 1.15rem;" id="trainerBlockTitle"></h2>
+          <button id="backToBlocksBtn">← К списку блоков</button>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span class="step-badge" id="trainerStepBadge">Шаг 1 / 1</span>
-          <button class="btn-secondary" id="backFromTrainerBtn">← К блокам</button>
+        <div class="mode-switch">
+          <button id="modePracticeBtn" class="mode-btn active">Тренажёр</button>
+          <button id="modeCheatBtn" class="mode-btn">Шпаргалка</button>
         </div>
       </div>
 
-      <div class="progress-bar" style="margin-bottom: 18px;">
-        <div class="progress-fill" id="trainerProgressFill"></div>
+      <h3 id="trainerBlockTitle" style="margin-bottom: 16px;"></h3>
+
+      <div id="practiceView">
+        <div id="stepCounter" class="step-counter"></div>
+        <div id="stepTask" class="step-task"></div>
+        <textarea id="cmdInput" class="cmd-input" placeholder="Введите команду или конфигурацию..."></textarea>
+        <div class="trainer-controls">
+          <button id="checkBtn" class="btn-accent">Проверить (Ctrl+Enter)</button>
+          <button id="hintBtn">Показать ответ</button>
+          <button id="prevStepBtn">← Назад</button>
+          <button id="nextStepBtn">Далее →</button>
+        </div>
+        <div id="feedbackBox" class="feedback"></div>
       </div>
 
-      <div class="task-prompt" id="trainerTaskText"></div>
-
-      <textarea class="code-editor" id="trainerInput" placeholder="Введите команду или содержимое конфигурации..."></textarea>
-
-      <div class="trainer-buttons">
-        <button class="btn-primary" id="checkCmdBtn">Проверить (Ctrl+Enter)</button>
-        <button class="btn-secondary" id="hintCmdBtn">Показать ответ</button>
-        <button class="btn-secondary" id="skipCmdBtn">Пропустить шаг →</button>
-      </div>
-
-      <div id="trainerFeedback" class="feedback hidden"></div>
+      <div id="cheatView" class="cheatsheet-list hidden"></div>
     </div>
   </div>
 
-  <!-- CHEATSHEET VIEW -->
-  <div id="cheatView" class="hidden">
-    <div class="trainer-box">
-      <div class="trainer-top">
-        <div>
-          <div style="font-size: 0.8rem; color: var(--accent); font-weight: 700;" id="cheatBlockDevice"></div>
-          <h2 style="font-size: 1.15rem;" id="cheatBlockTitle"></h2>
-        </div>
-        <div style="display: flex; gap: 10px;">
-          <button class="btn-primary" id="startFromCheatBtn">Перейти к тренировке</button>
-          <button class="btn-secondary" id="backFromCheatBtn">← К блокам</button>
-        </div>
+  <!-- Модальное окно имени -->
+  <div id="nameModal" class="modal-backdrop">
+    <div class="modal">
+      <h4>Представьтесь</h4>
+      <p>Введите фамилию и имя студента для сохранения прогресса и записи результатов.</p>
+      <input type="text" id="studentNameInput" placeholder="Например: Иванов Иван" />
+      <div class="modal-actions">
+        <button id="cancelNameBtn">Отмена</button>
+        <button id="saveNameBtn" class="btn-accent">Сохранить</button>
       </div>
-      <div class="cheat-list" id="cheatList"></div>
     </div>
   </div>
-</div>
 
-<!-- LOGIN MODAL -->
-<div class="modal-backdrop hidden" id="loginModal">
-  <div class="modal">
-    <h3>Представьтесь перед началом</h3>
-    <p>Укажите фамилию и имя (или группу), чтобы сохранять прогресс и фиксировать попытки в журнале.</p>
-    <input type="text" id="studentNameInput" placeholder="Например: Иванов Иван ИС-41" />
-    <button class="btn-primary" style="width: 100%;" id="saveStudentBtn">Начать работу</button>
-  </div>
-</div>
+  <!-- Подключение файлов с блоками -->
+  <script src="data.js"></script>
+  <script src="data2.js"></script>
+  <script src="data3.js"></script>
 
-<!-- Подключение файлов с данными -->
-<script src="data.js"></script>
-<script src="data2.js"></script>
-<script src="data3.js"></script>
+  <script>
+    const GOOGLE_SCRIPT_URL = ""; // При необходимости вставьте URL веб-приложения Google Apps Script
+    const STORAGE_KEY = "au_team_trainer_progress_v3";
+    const NAME_KEY = "au_team_student_name";
 
-<script>
-  // URL Google Apps Script (если используется для логирования в Google Таблицу)
-  const GOOGLE_SCRIPT_URL = window.GOOGLE_SCRIPT_URL || "";
+    let ALL_TASKS = [];
+    let currentTaskIndex = 0;
+    let currentBlock = null;
+    let currentStepIndex = 0;
+    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let studentName = localStorage.getItem(NAME_KEY) || "Гость";
 
-  let ALL_TASKS = [];
-  let activeTaskId = "task_1";
-  let activeBlock = null;
-  let currentStepIndex = 0;
+    function normalizeCommands(rawCommands) {
+      if (!Array.isArray(rawCommands)) return [];
+      return rawCommands.map(item => ({
+        task: item.task || item.desc || "Выполните команду",
+        cmd: item.cmd || ""
+      }));
+    }
 
-  function normalizeCommandItem(item) {
-    return {
-      task: item.task || item.desc || "Выполните команду",
-      cmd: (item.cmd || "").trim()
-    };
-  }
-
-  function loadAllTasks() {
-    const tasks = [];
-
-    // 1. Задание 1 из BLOCKS_DATA (data.js)
-    let task1Blocks = [];
-    if (typeof BLOCKS_DATA !== "undefined" && Array.isArray(BLOCKS_DATA)) {
-      task1Blocks = BLOCKS_DATA.map((b, idx) => ({
-        id: b.id || ("t1_b" + idx),
+    function normalizeBlocks(rawBlocks) {
+      if (!Array.isArray(rawBlocks)) return [];
+      return rawBlocks.map((b, idx) => ({
+        id: b.id || ("block_" + idx),
         title: b.title || ("Блок " + (idx + 1)),
-        device: b.device || "Устройство",
+        device: b.device || "",
         desc: b.desc || "",
-        commands: Array.isArray(b.commands) ? b.commands.map(normalizeCommandItem) : []
+        commands: normalizeCommands(b.commands)
       }));
     }
 
-    tasks.push({
-      id: "task_1",
-      title: "Задание 1",
-      subtitle: "ISP, HQ-RTR, BR-RTR, BR-FW, HQ-SRV, BR-SRV, HQ-CLI (Сеть, VLAN, GRE, OSPF, DNS)",
-      blocks: task1Blocks
-    });
+    function loadAllData() {
+      const tasks = [];
 
-    // 2. Задание 2 из window.TASK_2_DATA (data2.js)
-    let task2Blocks = [];
-    let task2Sub = "Samba DC, RAID 0, NFS, Chrony, Ansible, Docker, Nginx, DNAT, Яндекс Браузер";
-    if (typeof window.TASK_2_DATA !== "undefined" && window.TASK_2_DATA && Array.isArray(window.TASK_2_DATA.blocks)) {
-      task2Sub = window.TASK_2_DATA.subtitle || task2Sub;
-      task2Blocks = window.TASK_2_DATA.blocks.map((b, idx) => ({
-        id: b.id || ("t2_b" + idx),
-        title: b.title || ("Пункт " + (idx + 1)),
-        device: b.device || extractDeviceFromCommands(b.commands) || "Linux / Router",
-        desc: b.desc || ("Команд в пункте: " + (b.commands ? b.commands.length : 0)),
-        commands: Array.isArray(b.commands) ? b.commands.map(normalizeCommandItem) : []
-      }));
-    }
-
-    tasks.push({
-      id: "task_2",
-      title: "Задание 2",
-      subtitle: task2Sub,
-      blocks: task2Blocks
-    });
-
-    // 3. Задание 3 из window.TASK3_DATA (data3.js)
-    let task3Blocks = [];
-    if (typeof window.TASK3_DATA !== "undefined" && Array.isArray(window.TASK3_DATA)) {
-      task3Blocks = window.TASK3_DATA.map((b, idx) => ({
-        id: b.id || ("t3_b" + idx),
-        title: b.title || ("Пункт " + (idx + 1)),
-        device: b.device || "Linux / Security",
-        desc: b.desc || ("Команд в пункте: " + (b.commands ? b.commands.length : 0)),
-        commands: Array.isArray(b.commands) ? b.commands.map(normalizeCommandItem) : []
-      }));
-    }
-
-    tasks.push({
-      id: "task_3",
-      title: "Задание 3",
-      subtitle: "Импорт CSV, Бэкапы, Веб-аутентификация, HTTPS CA, iptables, CUPS, Ansible, fail2ban",
-      blocks: task3Blocks
-    });
-
-    ALL_TASKS = tasks;
-
-    const missing = [];
-    if (!task1Blocks.length) missing.push("data.js (BLOCKS_DATA)");
-    if (!task2Blocks.length) missing.push("data2.js (window.TASK_2_DATA)");
-    if (!task3Blocks.length) missing.push("data3.js (window.TASK3_DATA)");
-
-    const warnEl = document.getElementById("dataWarning");
-    if (missing.length > 0) {
-      warnEl.textContent = "Внимание: не удалось загрузить файлы данных: " + missing.join(", ") + ". Убедитесь, что они лежат рядом с index.html.";
-      warnEl.classList.remove("hidden");
-    } else {
-      warnEl.classList.add("hidden");
-    }
-  }
-
-  function extractDeviceFromCommands(cmds) {
-    if (!Array.isArray(cmds) || !cmds.length) return "";
-    const devices = new Set();
-    cmds.forEach(c => {
-      const text = c.desc || c.task || "";
-      const match = text.match(/^\[([^\]]+)\]/);
-      if (match) devices.add(match[1]);
-    });
-    return Array.from(devices).join(" / ");
-  }
-
-  // Progress Storage
-  function getStudentName() {
-    return localStorage.getItem("au_student_name") || "";
-  }
-
-  function setStudentName(name) {
-    localStorage.setItem("au_student_name", name.trim());
-    document.getElementById("currentUserLabel").textContent = name.trim() || "Гость";
-  }
-
-  function getProgress() {
-    try {
-      return JSON.parse(localStorage.getItem("au_trainer_progress") || "{}");
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function saveStepCompleted(blockId, stepIdx) {
-    const prog = getProgress();
-    if (!prog[blockId]) prog[blockId] = [];
-    if (!prog[blockId].includes(stepIdx)) {
-      prog[blockId].push(stepIdx);
-      localStorage.setItem("au_trainer_progress", JSON.stringify(prog));
-    }
-  }
-
-  function getBlockCompletedCount(block) {
-    const prog = getProgress();
-    const arr = prog[block.id] || [];
-    return arr.filter(i => i >= 0 && i < block.commands.length).length;
-  }
-
-  // Logging to Google Sheets in Russian
-  function logAttemptToSheet(isCorrect, userAnswer, expectedCmd, taskDesc) {
-    if (!GOOGLE_SCRIPT_URL) return;
-    const payload = {
-      timestamp: new Date().toLocaleString("ru-RU"),
-      student: getStudentName() || "Не указан",
-      task: activeTaskId,
-      block: activeBlock ? activeBlock.title : "",
-      step: currentStepIndex + 1,
-      status: isCorrect ? "✅ Верно" : "❌ Ошибка",
-      question: taskDesc,
-      expected: expectedCmd,
-      answer: userAnswer
-    };
-
-    fetch(GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  }
-
-  // Render Dashboard
-  function renderDashboard() {
-    const tabsEl = document.getElementById("taskTabs");
-    tabsEl.innerHTML = "";
-
-    ALL_TASKS.forEach(task => {
-      let totalCmds = 0;
-      let doneCmds = 0;
-      task.blocks.forEach(b => {
-        totalCmds += b.commands.length;
-        doneCmds += getBlockCompletedCount(b);
+      // 1. Задание 1 (BLOCKS_DATA из data.js)
+      let t1Blocks = [];
+      if (typeof BLOCKS_DATA !== "undefined" && Array.isArray(BLOCKS_DATA)) {
+        t1Blocks = normalizeBlocks(BLOCKS_DATA);
+      } else if (Array.isArray(window.BLOCKS_DATA)) {
+        t1Blocks = normalizeBlocks(window.BLOCKS_DATA);
+      }
+      tasks.push({
+        id: "task_1",
+        title: "Задание 1",
+        subtitle: "ISP, HQ-RTR, BR-RTR, BR-FW, HQ-SRV (DNS), BR-SRV, HQ-CLI",
+        blocks: t1Blocks
       });
-      const pct = totalCmds > 0 ? Math.round((doneCmds / totalCmds) * 100) : 0;
 
-      const card = document.createElement("div");
-      card.className = "task-card" + (task.id === activeTaskId ? " active" : "");
-      card.innerHTML = `
-        <div class="task-card-header">
-          <div class="task-card-title">${task.title}</div>
-          <div class="task-card-count">${task.blocks.length} бло${getPluralBlocks(task.blocks.length)} • ${pct}%</div>
-        </div>
-        <div class="task-card-sub">${task.subtitle}</div>
-        <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
-      `;
-      card.onclick = () => {
-        activeTaskId = task.id;
-        renderDashboard();
-      };
-      tabsEl.appendChild(card);
-    });
+      // 2. Задание 2 (window.TASK_2_DATA или TASK_2_DATA из data2.js)
+      let t2Obj = null;
+      if (typeof TASK_2_DATA !== "undefined") t2Obj = TASK_2_DATA;
+      else if (window.TASK_2_DATA) t2Obj = window.TASK_2_DATA;
 
-    const currentTask = ALL_TASKS.find(t => t.id === activeTaskId) || ALL_TASKS[0];
-    document.getElementById("currentTaskHeading").textContent = currentTask.title + " — разделы";
-    document.getElementById("currentTaskMeta").textContent = "Выберите блок для тренировки или просмотра шпаргалки";
+      let t2Blocks = [];
+      if (t2Obj) {
+        t2Blocks = Array.isArray(t2Obj) ? normalizeBlocks(t2Obj) : normalizeBlocks(t2Obj.blocks);
+      }
+      tasks.push({
+        id: "task_2",
+        title: (t2Obj && t2Obj.title) ? t2Obj.title : "Задание 2",
+        subtitle: (t2Obj && t2Obj.subtitle) ? t2Obj.subtitle : "Samba DC, RAID 0, NFS, Chrony, Ansible, Docker, Nginx, DNAT",
+        blocks: t2Blocks
+      });
 
-    const gridEl = document.getElementById("blocksGrid");
-    gridEl.innerHTML = "";
+      // 3. Задание 3 (window.TASK3_DATA или TASK3_DATA из data3.js)
+      let t3Raw = null;
+      if (typeof TASK3_DATA !== "undefined") t3Raw = TASK3_DATA;
+      else if (window.TASK3_DATA) t3Raw = window.TASK3_DATA;
 
-    if (!currentTask.blocks.length) {
-      gridEl.innerHTML = `<div style="color: var(--text-muted); padding: 20px;">В этом задании пока нет загруженных блоков.</div>`;
-      return;
+      let t3Blocks = [];
+      if (t3Raw) {
+        t3Blocks = Array.isArray(t3Raw) ? normalizeBlocks(t3Raw) : normalizeBlocks(t3Raw.blocks);
+      }
+      tasks.push({
+        id: "task_3",
+        title: "Задание 3",
+        subtitle: "Импорт пользователей, бэкапы, HTTP Auth, CA/HTTPS, iptables, CUPS, fail2ban",
+        blocks: t3Blocks
+      });
+
+      ALL_TASKS = tasks;
     }
 
-    currentTask.blocks.forEach(block => {
+    function isStepDone(blockId, stepIdx) {
+      return Boolean(progress[blockId] && progress[blockId][stepIdx]);
+    }
+
+    function markStepDone(blockId, stepIdx) {
+      if (!progress[blockId]) progress[blockId] = {};
+      progress[blockId][stepIdx] = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    }
+
+    function getBlockStats(block) {
       const total = block.commands.length;
-      const done = getBlockCompletedCount(block);
+      let done = 0;
+      for (let i = 0; i < total; i++) {
+        if (isStepDone(block.id, i)) done++;
+      }
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-      const card = document.createElement("div");
-      card.className = "block-card";
-      card.innerHTML = `
-        <div>
-          <span class="block-device">${escapeHtml(block.device)}</span>
-          <div class="block-title">${escapeHtml(block.title)}</div>
-          <div class="block-desc">${escapeHtml(block.desc)}</div>
-        </div>
-        <div class="block-footer">
-          <div>
-            <div class="block-stats">
-              <span>Выполнено: ${done} из ${total}</span>
-              <span>${pct}%</span>
-            </div>
-            <div class="progress-bar" style="margin-top: 6px;">
-              <div class="progress-fill" style="width: ${pct}%"></div>
-            </div>
-          </div>
-          <div class="block-actions">
-            <button class="btn-primary btn-train">Тренировать</button>
-            <button class="btn-secondary btn-cheat">Шпаргалка</button>
-          </div>
-        </div>
-      `;
-
-      card.querySelector(".btn-train").onclick = () => openTrainer(block);
-      card.querySelector(".btn-cheat").onclick = () => openCheatsheet(block);
-      gridEl.appendChild(card);
-    });
-  }
-
-  function getPluralBlocks(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return "к";
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "ка";
-    return "ков";
-  }
-
-  // Trainer Logic
-  function openTrainer(block) {
-    activeBlock = block;
-    const prog = getProgress()[block.id] || [];
-    let nextIdx = 0;
-    while (nextIdx < block.commands.length && prog.includes(nextIdx)) {
-      nextIdx++;
+      return { done, total, pct };
     }
-    currentStepIndex = nextIdx < block.commands.length ? nextIdx : 0;
 
-    document.getElementById("dashboardView").classList.add("hidden");
-    document.getElementById("cheatView").classList.add("hidden");
-    document.getElementById("trainerView").classList.remove("hidden");
+    function getTaskStats(task) {
+      let total = 0;
+      let done = 0;
+      task.blocks.forEach(b => {
+        const s = getBlockStats(b);
+        total += s.total;
+        done += s.done;
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { done, total, pct };
+    }
 
-    document.getElementById("trainerBlockDevice").textContent = block.device;
-    document.getElementById("trainerBlockTitle").textContent = block.title;
-    renderTrainerStep();
-  }
+    function sendLogToGoogle(blockTitle, stepNum, taskText, userAnswer, isCorrect) {
+      if (!GOOGLE_SCRIPT_URL) return;
+      const payload = {
+        timestamp: new Date().toLocaleString("ru-RU"),
+        student: studentName,
+        task: ALL_TASKS[currentTaskIndex]?.title || "",
+        block: blockTitle,
+        step: stepNum,
+        question: taskText,
+        answer: userAnswer,
+        status: isCorrect ? "✅ Верно" : "❌ Ошибка"
+      };
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
 
-  function renderTrainerStep() {
-    const total = activeBlock.commands.length;
-    const item = activeBlock.commands[currentStepIndex];
+    function renderTasks() {
+      const grid = document.getElementById("tasksGrid");
+      grid.innerHTML = "";
+      ALL_TASKS.forEach((task, idx) => {
+        const stats = getTaskStats(task);
+        const card = document.createElement("div");
+        card.className = "task-card" + (idx === currentTaskIndex ? " active" : "");
+        card.innerHTML = `
+          <div class="task-card-top">
+            <h2>${task.title}</h2>
+            <span class="task-pct">${stats.pct}%</span>
+          </div>
+          <div class="task-sub">${task.subtitle}</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${stats.pct}%"></div>
+          </div>
+        `;
+        card.onclick = () => {
+          currentTaskIndex = idx;
+          closeTrainer();
+          renderTasks();
+          renderBlocks();
+        };
+        grid.appendChild(card);
+      });
+    }
 
-    document.getElementById("trainerStepBadge").textContent = `Шаг ${currentStepIndex + 1} из ${total}`;
-    const pct = Math.round(((currentStepIndex) / total) * 100);
-    document.getElementById("trainerProgressFill").style.width = pct + "%";
+    function renderBlocks() {
+      const task = ALL_TASKS[currentTaskIndex];
+      const titleEl = document.getElementById("blocksSectionTitle");
+      const grid = document.getElementById("blocksGrid");
+      titleEl.textContent = `Блоки: ${task.title}`;
+      grid.innerHTML = "";
 
-    document.getElementById("trainerTaskText").textContent = item.task;
-    const inputEl = document.getElementById("trainerInput");
-    inputEl.value = "";
-    inputEl.focus();
+      if (!task.blocks || task.blocks.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-notice" style="grid-column: 1 / -1;">
+            Блоки для «${task.title}» не загрузились. Проверьте, что файлы <strong>data.js</strong>, <strong>data2.js</strong> и <strong>data3.js</strong> лежат в той же папке репозитория, что и <strong>index.html</strong>.
+          </div>
+        `;
+        return;
+      }
 
-    const fb = document.getElementById("trainerFeedback");
-    fb.classList.add("hidden");
-    fb.innerHTML = "";
-  }
+      task.blocks.forEach(block => {
+        const stats = getBlockStats(block);
+        const card = document.createElement("div");
+        card.className = "block-card";
+        card.innerHTML = `
+          <div>
+            ${block.device ? `<span class="block-device">${block.device}</span>` : ""}
+            <div class="block-title">${block.title}</div>
+            ${block.desc ? `<div class="block-desc">${block.desc}</div>` : ""}
+          </div>
+          <div class="block-footer">
+            <div class="block-stats">
+              <span>Пройдено: ${stats.done} из ${stats.total}</span>
+              <span>${stats.pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${stats.pct}%"></div>
+            </div>
+          </div>
+        `;
+        card.onclick = () => openTrainer(block);
+        grid.appendChild(card);
+      });
+    }
 
-  function normalizeText(str) {
-    return str
-      .replace(/
+    function openTrainer(block) {
+      currentBlock = block;
+      // Найти первый невыполненный шаг
+      const firstUndone = block.commands.findIndex((_, i) => !isStepDone(block.id, i));
+      currentStepIndex = firstUndone !== -1 ? firstUndone : 0;
+
+      document.getElementById("blocksSection").classList.add("hidden");
+      document.getElementById("trainerSection").classList.remove("hidden");
+      document.getElementById("trainerBlockTitle").textContent = block.title;
+
+      setTrainerMode("practice");
+      renderStep();
+      renderCheatSheet();
+    }
+
+    function closeTrainer() {
+      currentBlock = null;
+      document.getElementById("trainerSection").classList.add("hidden");
+      document.getElementById("blocksSection").classList.remove("hidden");
+    }
+
+    function setTrainerMode(mode) {
+      const pBtn = document.getElementById("modePracticeBtn");
+      const cBtn = document.getElementById("modeCheatBtn");
+      const pView = document.getElementById("practiceView");
+      const cView = document.getElementById("cheatView");
+
+      if (mode === "practice") {
+        pBtn.classList.add("active");
+        cBtn.classList.remove("active");
+        pView.classList.remove("hidden");
+        cView.classList.add("hidden");
+      } else {
+        cBtn.classList.add("active");
+        pBtn.classList.remove("active");
+        cView.classList.remove("hidden");
+        pView.classList.add("hidden");
+      }
+    }
+
+    function renderStep() {
+      if (!currentBlock) return;
+      const total = currentBlock.commands.length;
+      const item = currentBlock.commands[currentStepIndex];
+      const done = isStepDone(currentBlock.id, currentStepIndex);
+
+      document.getElementById("stepCounter").textContent =
+        `Шаг ${currentStepIndex + 1} из ${total}` + (done ? " • Выполнено" : "");
+      document.getElementById("stepTask").textContent = item.task;
+
+      const input = document.getElementById("cmdInput");
+      input.value = done ? item.cmd : "";
+      input.focus();
+
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+    }
+
+    function normalizeText(str) {
+      return str
+        .replace(/
 /g, "
 ")
-      .split("
+        .split("
 ")
-      .map(line => line.trim().replace(/\s+/g, " "))
-      .filter(line => line.length > 0)
-      .join("
+        .map(line => line.trim().replace(/\s+/g, " "))
+        .filter(line => line.length > 0)
+        .join("
 ");
-  }
-
-  function checkCurrentCommand() {
-    const item = activeBlock.commands[currentStepIndex];
-    const userRaw = document.getElementById("trainerInput").value;
-    const userNorm = normalizeText(userRaw);
-    const expectedNorm = normalizeText(item.cmd);
-
-    const fb = document.getElementById("trainerFeedback");
-    fb.classList.remove("hidden", "ok", "err");
-
-    if (!userNorm) {
-      fb.classList.add("err");
-      fb.textContent = "Введите команду перед проверкой.";
-      return;
     }
 
-    const isCorrect = userNorm === expectedNorm;
-    logAttemptToSheet(isCorrect, userRaw.trim(), item.cmd, item.task);
+    function checkAnswer() {
+      if (!currentBlock) return;
+      const item = currentBlock.commands[currentStepIndex];
+      const userVal = document.getElementById("cmdInput").value;
+      const fb = document.getElementById("feedbackBox");
 
-    if (isCorrect) {
-      saveStepCompleted(activeBlock.id, currentStepIndex);
-      fb.classList.add("ok");
-      fb.textContent = "✅ Верно! Переходим к следующему шагу...";
+      const isOk = normalizeText(userVal) === normalizeText(item.cmd);
+      sendLogToGoogle(currentBlock.title, currentStepIndex + 1, item.task, userVal, isOk);
 
-      setTimeout(() => {
-        if (currentStepIndex + 1 < activeBlock.commands.length) {
-          currentStepIndex++;
-          renderTrainerStep();
-        } else {
-          document.getElementById("trainerProgressFill").style.width = "100%";
-          fb.innerHTML = `🎉 <strong>Блок полностью пройден!</strong> Все команды выполнены верно.`;
-        }
-      }, 650);
-    } else {
-      fb.classList.add("err");
-      fb.innerHTML = `
-        <div>❌ <strong>Есть расхождение.</strong> Проверьте синтаксис, аргументы или IP-адреса.</div>
-      `;
+      if (isOk) {
+        markStepDone(currentBlock.id, currentStepIndex);
+        renderTasks();
+        fb.className = "feedback ok";
+        fb.innerHTML = "<strong>Верно!</strong> Команда введена правильно.";
+        setTimeout(() => {
+          if (currentStepIndex < currentBlock.commands.length - 1) {
+            currentStepIndex++;
+            renderStep();
+          } else {
+            fb.innerHTML = "<strong>Блок полностью пройден!</strong> Отличная работа.";
+          }
+        }, 650);
+      } else {
+        fb.className = "feedback err";
+        fb.innerHTML = `<strong>Ошибка.</strong> Проверьте синтаксис, ключи и параметры.<div class="expected-code">${escapeHtml(item.cmd)}</div>`;
+      }
     }
-  }
 
-  function showHintCommand() {
-    const item = activeBlock.commands[currentStepIndex];
-    const fb = document.getElementById("trainerFeedback");
-    fb.classList.remove("hidden", "ok");
-    fb.classList.add("err");
-    fb.innerHTML = `
-      <div>Эталонная команда для этого шага:</div>
-      <div class="expected-code">${escapeHtml(item.cmd)}</div>
-    `;
-  }
+    function showHint() {
+      if (!currentBlock) return;
+      const item = currentBlock.commands[currentStepIndex];
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback ok";
+      fb.innerHTML = `<strong>Эталонная команда:</strong><div class="expected-code">${escapeHtml(item.cmd)}</div>`;
+    }
 
-  // Cheatsheet Logic (без кнопки "Копировать")
-  function openCheatsheet(block) {
-    activeBlock = block;
-    document.getElementById("dashboardView").classList.add("hidden");
-    document.getElementById("trainerView").classList.add("hidden");
-    document.getElementById("cheatView").classList.remove("hidden");
+    function renderCheatSheet() {
+      if (!currentBlock) return;
+      const list = document.getElementById("cheatView");
+      list.innerHTML = "";
+      currentBlock.commands.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "cheat-item";
+        div.innerHTML = `
+          <div class="cheat-num">Шаг ${idx + 1}</div>
+          <div class="cheat-desc">${escapeHtml(item.task)}</div>
+          <pre class="cheat-cmd">${escapeHtml(item.cmd)}</pre>
+        `;
+        list.appendChild(div);
+      });
+    }
 
-    document.getElementById("cheatBlockDevice").textContent = block.device;
-    document.getElementById("cheatBlockTitle").textContent = block.title;
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
 
-    const listEl = document.getElementById("cheatList");
-    listEl.innerHTML = "";
+    // Events
+    document.getElementById("backToBlocksBtn").onclick = () => {
+      closeTrainer();
+      renderTasks();
+      renderBlocks();
+    };
 
-    block.commands.forEach((item, idx) => {
-      const div = document.createElement("div");
-      div.className = "cheat-item";
-      div.innerHTML = `
-        <div class="cheat-task"><strong>${idx + 1}.</strong> ${escapeHtml(item.task)}</div>
-        <div class="cheat-cmd">${escapeHtml(item.cmd)}</div>
-      `;
-      listEl.appendChild(div);
+    document.getElementById("modePracticeBtn").onclick = () => setTrainerMode("practice");
+    document.getElementById("modeCheatBtn").onclick = () => setTrainerMode("cheat");
+    document.getElementById("checkBtn").onclick = checkAnswer;
+    document.getElementById("hintBtn").onclick = showHint;
+
+    document.getElementById("prevStepBtn").onclick = () => {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderStep();
+      }
+    };
+
+    document.getElementById("nextStepBtn").onclick = () => {
+      if (currentBlock && currentStepIndex < currentBlock.commands.length - 1) {
+        currentStepIndex++;
+        renderStep();
+      }
+    };
+
+    document.getElementById("cmdInput").addEventListener("keydown", e => {
+      if (e.ctrlKey && e.key === "Enter") {
+        e.preventDefault();
+        checkAnswer();
+      }
     });
-  }
 
-  function backToDashboard() {
-    document.getElementById("trainerView").classList.add("hidden");
-    document.getElementById("cheatView").classList.add("hidden");
-    document.getElementById("dashboardView").classList.remove("hidden");
-    renderDashboard();
-  }
+    // Student Name Modal
+    const nameModal = document.getElementById("nameModal");
+    document.getElementById("studentNameDisplay").textContent = studentName;
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+    document.getElementById("changeNameBtn").onclick = () => {
+      document.getElementById("studentNameInput").value = studentName === "Гость" ? "" : studentName;
+      nameModal.classList.add("open");
+    };
 
-  // Event Listeners
-  document.getElementById("checkCmdBtn").onclick = checkCurrentCommand;
-  document.getElementById("hintCmdBtn").onclick = showHintCommand;
-  document.getElementById("skipCmdBtn").onclick = () => {
-    if (currentStepIndex + 1 < activeBlock.commands.length) {
-      currentStepIndex++;
-      renderTrainerStep();
-    } else {
-      backToDashboard();
+    document.getElementById("cancelNameBtn").onclick = () => {
+      nameModal.classList.remove("open");
+    };
+
+    document.getElementById("saveNameBtn").onclick = () => {
+      const val = document.getElementById("studentNameInput").value.trim();
+      if (val) {
+        studentName = val;
+        localStorage.setItem(NAME_KEY, studentName);
+        document.getElementById("studentNameDisplay").textContent = studentName;
+      }
+      nameModal.classList.remove("open");
+    };
+
+    document.getElementById("resetProgressBtn").onclick = () => {
+      if (confirm("Точно сбросить весь сохранённый прогресс по всем заданиям?")) {
+        progress = {};
+        localStorage.removeItem(STORAGE_KEY);
+        renderTasks();
+        if (currentBlock) renderStep();
+        else renderBlocks();
+      }
+    };
+
+    // Init
+    loadAllData();
+    renderTasks();
+    renderBlocks();
+    if (!localStorage.getItem(NAME_KEY)) {
+      nameModal.classList.add("open");
     }
-  };
-
-  document.getElementById("trainerInput").addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key === "Enter") {
-      e.preventDefault();
-      checkCurrentCommand();
-    }
-  });
-
-  document.getElementById("backFromTrainerBtn").onclick = backToDashboard;
-  document.getElementById("backFromCheatBtn").onclick = backToDashboard;
-  document.getElementById("startFromCheatBtn").onclick = () => openTrainer(activeBlock);
-
-  document.getElementById("changeUserBtn").onclick = () => {
-    document.getElementById("studentNameInput").value = getStudentName();
-    document.getElementById("loginModal").classList.remove("hidden");
-  };
-
-  document.getElementById("saveStudentBtn").onclick = () => {
-    const val = document.getElementById("studentNameInput").value.trim();
-    if (val) {
-      setStudentName(val);
-      document.getElementById("loginModal").classList.add("hidden");
-    }
-  };
-
-  document.getElementById("resetProgressBtn").onclick = () => {
-    if (confirm("Сбросить весь локальный прогресс по всем заданиям?")) {
-      localStorage.removeItem("au_trainer_progress");
-      renderDashboard();
-    }
-  };
-
-  // Init
-  window.addEventListener("DOMContentLoaded", () => {
-    const savedUser = getStudentName();
-    if (savedUser) {
-      document.getElementById("currentUserLabel").textContent = savedUser;
-    } else {
-      document.getElementById("loginModal").classList.remove("hidden");
-    }
-    loadAllTasks();
-    renderDashboard();
-  });
-</script>
+  </script>
 </body>
 </html>
