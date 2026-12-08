@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Тренажёр ДЭ — Настройка инфраструктуры</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #0f172a);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #1e293b);
+      --text-color: var(--tg-theme-text-color, #f8fafc);
+      --hint-color: var(--tg-theme-hint-color, #94a3b8);
+      --button-color: var(--tg-theme-button-color, #3b82f6);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --border-color: rgba(148, 163, 184, 0.16);
+      --success-color: #22c55e;
+      --danger-color: #ef4444;
+      --warn-color: #f59e0b;
+      --code-bg: #0b1120;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.45;
+      padding: 16px;
+      padding-bottom: 40px;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header & Navigation */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-btn:active {
+      opacity: 0.75;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--hint-color);
+      margin-bottom: 16px;
+    }
+
+    /* Cards & Lists */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .nav-card:active {
+      transform: scale(0.985);
+    }
+
+    .nav-card.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .nav-card.disabled:active {
+      transform: none;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      white-space: nowrap;
+    }
+
+    .badge.done {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .badge.resume {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+
+    .card-meta {
+      font-size: 13px;
+      color: var(--hint-color);
+      margin-bottom: 10px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--button-color);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.complete {
+      background: var(--success-color);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--secondary-bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--hint-color);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--button-color);
+      color: var(--button-text);
+    }
+
+    /* Search Input */
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--button-color);
+    }
+
+    /* Cheat Sheet Item */
+    .cmd-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmd-card.learned {
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .cmd-task {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-color);
+    }
+
+    .cmd-code {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    .cmd-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .learn-toggle {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--hint-color);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .learn-toggle.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+    }
+
+    /* Trainer View */
+    .trainer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--hint-color);
+    }
+
+    .reset-mini-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--hint-color);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .trainer-box {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .trainer-question {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .hint-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .answer-input {
+      width: 100%;
+      min-height: 76px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--code-bg);
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .answer-input:focus {
+      border-color: var(--button-color);
+    }
+
+    .feedback-box {
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .feedback-box.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .feedback-box.err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .feedback-code {
+      margin-top: 8px;
+      background: var(--code-bg);
+      color: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 11px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--button-color);
+      color: var(--button-text);
+      border-color: var(--button-color);
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    .summary-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: TASKS (Задание 1, 2, 3) -->
+  <div id="screen-tasks">
+    <div class="page-title">Тренажёр ДЭ</div>
+    <div class="page-subtitle">Выберите задание для подготовки</div>
+    <div id="tasks-container" class="card-list"></div>
+  </div>
+
+  <!-- SCREEN 2: BLOCKS INSIDE A TASK -->
+  <div id="screen-blocks" class="hidden">
+    <div class="top-bar">
+      <button class="back-btn" onclick="showTasksScreen()">← К заданиям</button>
+    </div>
+    <div id="blocks-title" class="page-title"></div>
+    <div id="blocks-subtitle" class="page-subtitle"></div>
+    <div id="blocks-container" class="card-list"></div>
+  </div>
+
+  <!-- SCREEN 3: STUDY / TRAINER INSIDE A BLOCK -->
+  <div id="screen-study" class="hidden">
+    <div class="top-bar">
+      <button class="back-btn" onclick="showBlocksScreen(currentTaskId)">← К блокам</button>
+    </div>
+    <div id="study-title" class="page-title"></div>
+    <div id="study-subtitle" class="page-subtitle"></div>
+
+    <div class="tabs">
+      <button id="tab-cheat" class="tab-btn active" onclick="switchMode('cheat')">Шпаргалка</button>
+      <button id="tab-train" class="tab-btn" onclick="switchMode('train')">Тренажёр</button>
+    </div>
+
+    <!-- Mode: Cheat Sheet -->
+    <div id="mode-cheat">
+      <input type="text" id="search-input" class="search-box" placeholder="Поиск по задаче или команде..." oninput="renderCheatSheet()">
+      <div id="cheat-list" class="card-list"></div>
+    </div>
+
+    <!-- Mode: Trainer -->
+    <div id="mode-train" class="hidden">
+      <div id="trainer-active">
+        <div class="trainer-header">
+          <span id="trainer-counter">Вопрос 1 из 10</span>
+          <button class="reset-mini-btn" onclick="confirmResetTrainer()">Пройти заново</button>
+        </div>
+        <div class="progress-track" style="margin-bottom: 14px;">
+          <div id="trainer-progress" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="trainer-box">
+          <div id="trainer-question" class="trainer-question"></div>
+          <div id="trainer-hint" class="hint-box hidden"></div>
+          <textarea id="trainer-input" class="answer-input" placeholder="Введите команду или конфигурацию..."></textarea>
+          <div id="trainer-feedback" class="feedback-box hidden"></div>
+
+          <div class="action-row">
+            <button id="btn-prev" class="btn" onclick="prevQuestion()">← Назад</button>
+            <button id="btn-hint" class="btn btn-warn" onclick="useHint()">Подсказка</button>
+            <button id="btn-check" class="btn btn-primary" onclick="handlePrimaryAction()">Проверить</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="trainer-summary" class="summary-card hidden">
+        <div style="font-size: 22px; font-weight: 700;">Блок пройден!</div>
+        <div id="summary-stats" style="font-size: 15px; color: var(--hint-color);"></div>
+        <button class="btn btn-primary" onclick="resetTrainer()">Пройти заново</button>
+        <button class="btn" onclick="switchMode('cheat')">Открыть шпаргалку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load all three data files -->
+  <script src="data.js"></script>
+  <script src="data2.js"></script>
+  <script src="data3.js"></script>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function haptic(type) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'success' || type === 'error') {
+        tg.HapticFeedback.notificationOccurred(type);
+      } else {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+    }
+
+    // Collect tasks from loaded scripts
+    function buildAllTasks() {
+      const result = [];
+
+      // Task 1 from data.js (either TASKS_DATA or BLOCKS_DATA)
+      if (typeof TASKS_DATA !== 'undefined' && Array.isArray(TASKS_DATA)) {
+        result.push(...TASKS_DATA);
+      } else if (typeof BLOCKS_DATA !== 'undefined' && Array.isArray(BLOCKS_DATA)) {
+        result.push({
+          id: 'task1',
+          title: 'Задание 1',
+          subtitle: 'Базовая настройка сети, маршрутизации и DNS',
+          blocks: BLOCKS_DATA
+        });
+      }
+
+      // Task 2 from data2.js
+      if (typeof TASK2_DATA !== 'undefined' && TASK2_DATA) {
+        result.push(TASK2_DATA);
+      }
+
+      // Task 3 from data3.js
+      if (typeof TASK3_DATA !== 'undefined' && TASK3_DATA) {
+        result.push(TASK3_DATA);
+      }
+
+      return result;
+    }
+
+    const ALL_TASKS = buildAllTasks();
+
+    // LocalStorage helpers
+    const STORAGE_LEARNED = 'de_trainer_learned_v2';
+    const STORAGE_PROGRESS = 'de_trainer_progress_v2';
+
+    let learnedMap = JSON.parse(localStorage.getItem(STORAGE_LEARNED) || '{}');
+    let progressMap = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || '{}');
+
+    function saveLearned() {
+      localStorage.setItem(STORAGE_LEARNED, JSON.stringify(learnedMap));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progressMap));
+    }
+
+    function cmdKey(taskId, blockId, idx) {
+      return `${taskId}::${blockId}::${idx}`;
+    }
+
+    function blockKey(taskId, blockId) {
+      return `${taskId}::${blockId}`;
+    }
+
+    // Navigation state
+    let currentTaskId = null;
+    let currentBlockId = null;
+    let currentMode = 'cheat';
+
+    // Trainer state
+    let qIndex = 0;
+    let correctCount = 0;
+    let hintStep = 0;
+    let isChecked = false;
+
+    function getTask(taskId) {
+      return ALL_TASKS.find(t => t.id === taskId);
+    }
+
+    function getBlock(taskId, blockId) {
+      const task = getTask(taskId);
+      if (!task) return null;
+      return task.blocks.find(b => b.id === blockId);
+    }
+
+    function hideAllScreens() {
+      document.getElementById('screen-tasks').classList.add('hidden');
+      document.getElementById('screen-blocks').classList.add('hidden');
+      document.getElementById('screen-study').classList.add('hidden');
+    }
+
+    // SCREEN 1: Render Tasks
+    function showTasksScreen() {
+      hideAllScreens();
+      document.getElementById('screen-tasks').classList.remove('hidden');
+      const container = document.getElementById('tasks-container');
+      container.innerHTML = '';
+
+      if (ALL_TASKS.length === 0) {
+        container.innerHTML = '<div class="error-banner">Не удалось загрузить файлы данных (data.js, data2.js, data3.js). Проверьте их наличие в репозитории.</div>';
+        return;
+      }
+
+      ALL_TASKS.forEach(task => {
+        const blocks = task.blocks || [];
+        let totalCmds = 0;
+        let learnedCmds = 0;
+
+        blocks.forEach(b => {
+          totalCmds += b.commands.length;
+          b.commands.forEach((_, idx) => {
+            if (learnedMap[cmdKey(task.id, b.id, idx)]) learnedCmds++;
+          });
+        });
+
+        const pct = totalCmds > 0 ? Math.round((learnedCmds / totalCmds) * 100) : 0;
+        const card = document.createElement('div');
+        card.className = 'nav-card';
+        card.onclick = () => {
+          haptic('light');
+          showBlocksScreen(task.id);
+        };
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-title">${escapeHtml(task.title)}</div>
+            <span class="badge ${pct === 100 && totalCmds > 0 ? 'done' : ''}">${learnedCmds} / ${totalCmds}</span>
+          </div>
+          <div class="card-meta">${escapeHtml(task.subtitle || '')} · ${blocks.length} блоков</div>
+          <div class="progress-track">
+            <div class="progress-fill ${pct === 100 && totalCmds > 0 ? 'complete' : ''}" style="width: ${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // SCREEN 2: Render Blocks of selected Task
+    function showBlocksScreen(taskId) {
+      currentTaskId = taskId;
+      const task = getTask(taskId);
+      if (!task) return showTasksScreen();
+
+      hideAllScreens();
+      document.getElementById('screen-blocks').classList.remove('hidden');
+      document.getElementById('blocks-title').textContent = task.title;
+      document.getElementById('blocks-subtitle').textContent = task.subtitle || 'Выберите блок для изучения';
+
+      const container = document.getElementById('blocks-container');
+      container.innerHTML = '';
+
+      task.blocks.forEach(block => {
+        const total = block.commands.length;
+        let learned = 0;
+        block.commands.forEach((_, idx) => {
+          if (learnedMap[cmdKey(task.id, block.id, idx)]) learned++;
+        });
+
+        const saved = progressMap[blockKey(task.id, block.id)];
+        let statusBadge = `<span class="badge ${learned === total && total > 0 ? 'done' : ''}">${learned} / ${total}</span>`;
+        if (saved && saved.qIndex > 0 && saved.qIndex < total) {
+          statusBadge = `<span class="badge resume">Вопрос ${saved.qIndex + 1}/${total}</span>`;
+        }
+
+        const pct = total > 0 ? Math.round((learned / total) * 100) : 0;
+        const card = document.createElement('div');
+        card.className = 'nav-card';
+        card.onclick = () => {
+          haptic('light');
+          openBlock(task.id, block.id);
+        };
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-title">${escapeHtml(block.title)}</div>
+            ${statusBadge}
+          </div>
+          <div class="card-meta">${escapeHtml(block.description || 'Команды и конфигурации')} · ${total} шт.</div>
+          <div class="progress-track">
+            <div class="progress-fill ${pct === 100 && total > 0 ? 'complete' : ''}" style="width: ${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // SCREEN 3: Study & Trainer
+    function openBlock(taskId, blockId) {
+      currentTaskId = taskId;
+      currentBlockId = blockId;
+      const block = getBlock(taskId, blockId);
+      if (!block) return;
+
+      hideAllScreens();
+      document.getElementById('screen-study').classList.remove('hidden');
+      document.getElementById('study-title').textContent = block.title;
+      document.getElementById('study-subtitle').textContent = `${block.commands.length} команд и конфигураций`;
+
+      document.getElementById('search-input').value = '';
+
+      // Restore trainer progress
+      const saved = progressMap[blockKey(taskId, blockId)];
+      if (saved && typeof saved.qIndex === 'number') {
+        qIndex = Math.min(saved.qIndex, block.commands.length);
+        correctCount = saved.correctCount || 0;
+      } else {
+        qIndex = 0;
+        correctCount = 0;
+      }
+
+      switchMode(currentMode);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-cheat').classList.toggle('active', mode === 'cheat');
+      document.getElementById('tab-train').classList.toggle('active', mode === 'train');
+
+      document.getElementById('mode-cheat').classList.toggle('hidden', mode !== 'cheat');
+      document.getElementById('mode-train').classList.toggle('hidden', mode !== 'train');
+
+      if (mode === 'cheat') {
+        renderCheatSheet();
+      } else {
+        renderTrainer();
+      }
+    }
+
+    // Cheat Sheet rendering (without copy buttons)
+    function renderCheatSheet() {
+      const block = getBlock(currentTaskId, currentBlockId);
+      if (!block) return;
+
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const list = document.getElementById('cheat-list');
+      list.innerHTML = '';
+
+      block.commands.forEach((item, idx) => {
+        if (query && !item.task.toLowerCase().includes(query) && !item.cmd.toLowerCase().includes(query)) {
+          return;
+        }
+
+        const key = cmdKey(currentTaskId, currentBlockId, idx);
+        const isLearned = !!learnedMap[key];
+
+        const card = document.createElement('div');
+        card.className = `cmd-card ${isLearned ? 'learned' : ''}`;
+        card.innerHTML = `
+          <div class="cmd-task">${idx + 1}. ${escapeHtml(item.task)}</div>
+          <pre class="cmd-code">${escapeHtml(item.cmd)}</pre>
+          <div class="cmd-footer">
+            <button class="learn-toggle ${isLearned ? 'active' : ''}" onclick="toggleLearned(${idx})">
+              ${isLearned ? '✓ Выучено' : 'Отметить выученным'}
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      if (list.innerHTML === '') {
+        list.innerHTML = '<div class="page-subtitle" style="text-align:center; padding: 20px;">Ничего не найдено</div>';
+      }
+    }
+
+    function toggleLearned(idx) {
+      const key = cmdKey(currentTaskId, currentBlockId, idx);
+      if (learnedMap[key]) {
+        delete learnedMap[key];
+      } else {
+        learnedMap[key] = true;
+        haptic('success');
+      }
+      saveLearned();
+      renderCheatSheet();
+    }
+
+    // Trainer logic
+    function renderTrainer() {
+      const block = getBlock(currentTaskId, currentBlockId);
+      if (!block) return;
+      const total = block.commands.length;
+
+      if (qIndex >= total) {
+        document.getElementById('trainer-active').classList.add('hidden');
+        document.getElementById('trainer-summary').classList.remove('hidden');
+        document.getElementById('summary-stats').textContent = `Правильных ответов с первой попытки: ${correctCount} из ${total}`;
+        return;
+      }
+
+      document.getElementById('trainer-active').classList.remove('hidden');
+      document.getElementById('trainer-summary').classList.add('hidden');
+
+      const item = block.commands[qIndex];
+      hintStep = 0;
+      isChecked = false;
+
+      document.getElementById('trainer-counter').textContent = `Вопрос ${qIndex + 1} из ${total}`;
+      document.getElementById('trainer-progress').style.width = `${Math.round((qIndex / total) * 100)}%`;
+      document.getElementById('trainer-question').textContent = item.task;
+
+      const hintEl = document.getElementById('trainer-hint');
+      hintEl.classList.add('hidden');
+      hintEl.textContent = '';
+
+      const inputEl = document.getElementById('trainer-input');
+      inputEl.value = '';
+      inputEl.disabled = false;
+
+      const fbEl = document.getElementById('trainer-feedback');
+      fbEl.classList.add('hidden');
+      fbEl.innerHTML = '';
+
+      document.getElementById('btn-prev').disabled = (qIndex === 0);
+      document.getElementById('btn-hint').disabled = false;
+      document.getElementById('btn-check').textContent = 'Проверить';
+    }
+
+    function prevQuestion() {
+      if (qIndex > 0) {
+        qIndex--;
+        progressMap[blockKey(currentTaskId, currentBlockId)] = { qIndex, correctCount };
+        saveProgress();
+        haptic('light');
+        renderTrainer();
+      }
+    }
+
+    function useHint() {
+      const block = getBlock(currentTaskId, currentBlockId);
+      if (!block || isChecked) return;
+      const cmd = block.commands[qIndex].cmd.trim();
+
+      hintStep++;
+      haptic('light');
+
+      // Split into tokens (words/lines)
+      const tokens = cmd.split(/\s+/);
+      let hintText = '';
+
+      if (tokens.length === 1) {
+        // Single word: reveal first 3 chars, then +2 chars per click
+        const charsToShow = Math.min(cmd.length, 3 + (hintStep - 1) * 2);
+        hintText = cmd.slice(0, charsToShow) + (charsToShow < cmd.length ? '...' : '');
+      } else {
+        // Multiple words: reveal first 2 words, then +1 word per click
+        const wordsToShow = Math.min(tokens.length, 2 + (hintStep - 1));
+        hintText = tokens.slice(0, wordsToShow).join(' ') + (wordsToShow < tokens.length ? ' ...' : '');
+      }
+
+      const hintEl = document.getElementById('trainer-hint');
+      hintEl.textContent = `Подсказка: ${hintText}`;
+      hintEl.classList.remove('hidden');
+    }
+
+    function normalizeCmd(str) {
+      return str
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(line => line.trim().replace(/\s+/g, ' '))
+        .filter(line => line.length > 0)
+        .join('\n');
+    }
+
+    function handlePrimaryAction() {
+      const block = getBlock(currentTaskId, currentBlockId);
+      if (!block) return;
+
+      if (!isChecked) {
+        const item = block.commands[qIndex];
+        const userVal = normalizeCmd(document.getElementById('trainer-input').value);
+        const expectedVal = normalizeCmd(item.cmd);
+
+        isChecked = true;
+        document.getElementById('trainer-input').disabled = true;
+        document.getElementById('btn-hint').disabled = true;
+
+        const fbEl = document.getElementById('trainer-feedback');
+        fbEl.classList.remove('hidden', 'ok', 'err');
+
+        if (userVal === expectedVal) {
+          correctCount++;
+          learnedMap[cmdKey(currentTaskId, currentBlockId, qIndex)] = true;
+          saveLearned();
+          haptic('success');
+
+          fbEl.classList.add('ok');
+          fbEl.innerHTML = `<strong>Верно!</strong> Отличная работа.`;
+        } else {
+          haptic('error');
+          fbEl.classList.add('err');
+          fbEl.innerHTML = `
+            <strong>Есть отличия.</strong> Правильный вариант:
+            <pre class="feedback-code">${escapeHtml(item.cmd)}</pre>
+          `;
+        }
+
+        document.getElementById('btn-check').textContent = (qIndex + 1 < block.commands.length) ? 'Дальше →' : 'Завершить';
+      } else {
+        qIndex++;
+        progressMap[blockKey(currentTaskId, currentBlockId)] = { qIndex, correctCount };
+        saveProgress();
+        renderTrainer();
+      }
+    }
+
+    function confirmResetTrainer() {
+      if (confirm('Сбросить прогресс по этому блоку и начать с 1-го вопроса?')) {
+        resetTrainer();
+      }
+    }
+
+    function resetTrainer() {
+      qIndex = 0;
+      correctCount = 0;
+      progressMap[blockKey(currentTaskId, currentBlockId)] = { qIndex: 0, correctCount: 0 };
+      saveProgress();
+      haptic('light');
+      renderTrainer();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Start app
+    showTasksScreen();
+  </script>
+</body>
+</html>
