@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Тренажёр ДЭ — Настройка инфраструктуры</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-color: #09090b;
+      --secondary-bg: #141417;
+      --card-hover: #1c1c21;
+      --code-bg: #050507;
+      --text-color: #f4f4f5;
+      --hint-color: #a1a1aa;
+      --border-color: #27272a;
+      --accent-color: #e4e4e7;
+      --accent-text: #09090b;
+      --success-color: #22c55e;
+      --error-color: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      padding-bottom: 40px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-color);
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--hint-color);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .back-btn:active {
+      opacity: 0.75;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .nav-card:active {
+      transform: scale(0.99);
+      background: var(--card-hover);
+    }
+
+    .nav-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-color);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .nav-card-sub {
+      font-size: 13px;
+      color: var(--hint-color);
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-color);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.done {
+      background: var(--success-color);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--secondary-bg);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--hint-color);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-color);
+      color: var(--accent-text);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--secondary-bg);
+      color: var(--text-color);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-color);
+    }
+
+    .cmd-card {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .cmd-card.learned {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .cmd-desc {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: var(--text-color);
+    }
+
+    .cmd-code {
+      background: var(--code-bg);
+      color: #e4e4e7;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+      user-select: text;
+    }
+
+    .cmd-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .learn-toggle {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-color);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .learn-toggle.active {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--success-color);
+      color: #4ade80;
+    }
+
+    .trainer-box {
+      background: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .trainer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .trainer-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hint-color);
+    }
+
+    .reset-btn {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .trainer-task {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text-color);
+    }
+
+    .trainer-input {
+      width: 100%;
+      min-height: 84px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--code-bg);
+      color: var(--text-color);
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .trainer-input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .hint-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      color: #d4d4d8;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .feedback-box {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+    }
+
+    .feedback-box.err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+
+    .feedback-answer {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--code-bg);
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13px;
+      color: var(--text-color);
+      white-space: pre-wrap;
+    }
+
+    .trainer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-color);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: var(--accent-text);
+      border: none;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Экран 1: Выбор задания -->
+    <div id="screen-tasks">
+      <div class="header">
+        <h1>Тренажёр ДЭ</h1>
+        <p>Выберите задание для подготовки</p>
+      </div>
+      <div id="load-errors"></div>
+      <div id="tasks-list" class="card-list"></div>
+    </div>
+
+    <!-- Экран 2: Выбор блока внутри задания -->
+    <div id="screen-blocks" class="hidden">
+      <button class="back-btn" onclick="goTasks()">← К заданиям</button>
+      <div class="header">
+        <h1 id="blocks-title">Задание</h1>
+        <p id="blocks-sub">Выберите блок для изучения</p>
+      </div>
+      <div id="blocks-list" class="card-list"></div>
+    </div>
+
+    <!-- Экран 3: Шпаргалка и Тренажёр -->
+    <div id="screen-study" class="hidden">
+      <button class="back-btn" onclick="goBlocks()">← К блокам</button>
+      <div class="header">
+        <h1 id="study-title">Блок</h1>
+        <p id="study-sub"></p>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-cheat" class="tab-btn active" onclick="switchMode('cheat')">Шпаргалка</button>
+        <button id="tab-train" class="tab-btn" onclick="switchMode('train')">Тренажёр</button>
+      </div>
+
+      <div id="view-cheat">
+        <input type="text" id="search-input" class="search-box" placeholder="Поиск по задаче или команде..." oninput="renderCheat()">
+        <div id="cheat-list"></div>
+      </div>
+
+      <div id="view-train" class="hidden">
+        <div class="trainer-box" id="trainer-card">
+          <div class="trainer-top">
+            <span class="trainer-counter" id="train-counter">Вопрос 1 из 10</span>
+            <button class="reset-btn" onclick="resetTrainer()">↻ Заново</button>
+          </div>
+          <div class="trainer-task" id="train-task"></div>
+          <textarea id="train-input" class="trainer-input" placeholder="Введите команду..."></textarea>
+          <div id="train-hint" class="hint-box"></div>
+          <div id="train-feedback" class="feedback-box"></div>
+          <div class="trainer-actions">
+            <button id="btn-prev" class="btn" onclick="prevQuestion()">← Назад</button>
+            <button id="btn-hint" class="btn" onclick="showHint()">Подсказка</button>
+            <button id="btn-check" class="btn btn-primary" onclick="handleMainTrainBtn()">Проверить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=5"></script>
+  <script src="data2.js?v=5"></script>
+  <script src="data3.js?v=5"></script>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#09090b');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#09090b');
+    }
+
+    const STORAGE_LEARNED = 'de_trainer_learned_v2';
+    const STORAGE_PROGRESS = 'de_trainer_progress_v2';
+
+    let learnedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_LEARNED) || '[]'));
+    let savedProgress = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || '{}');
+
+    function saveLearned() {
+      localStorage.setItem(STORAGE_LEARNED, JSON.stringify(Array.from(learnedSet)));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(savedProgress));
+    }
+
+    function normalizeCommands(rawCommands) {
+      if (!Array.isArray(rawCommands)) return [];
+      return rawCommands.map((c, idx) => ({
+        task: c.task || c.desc || ('Команда ' + (idx + 1)),
+        cmd: c.cmd || ''
+      })).filter(c => c.cmd.trim() !== '');
+    }
+
+    function normalizeBlocks(rawBlocks, prefix) {
+      if (!Array.isArray(rawBlocks)) return [];
+      return rawBlocks.map((b, idx) => ({
+        id: b.id || (prefix + '_b' + idx),
+        title: b.title || ('Блок ' + (idx + 1)),
+        desc: b.desc || b.subtitle || (b.device ? ('Устройство: ' + b.device) : ''),
+        commands: normalizeCommands(b.commands)
+      }));
+    }
+
+    function buildTasks() {
+      const tasks = [];
+      const errors = [];
+
+      // Задание 1 (data.js -> BLOCKS_DATA)
+      let t1Blocks = [];
+      if (typeof BLOCKS_DATA !== 'undefined' && Array.isArray(BLOCKS_DATA)) {
+        t1Blocks = normalizeBlocks(BLOCKS_DATA, 't1');
+      } else if (window.BLOCKS_DATA && Array.isArray(window.BLOCKS_DATA)) {
+        t1Blocks = normalizeBlocks(window.BLOCKS_DATA, 't1');
+      } else {
+        errors.push('Не загружен файл data.js (Задание 1).');
+      }
+      tasks.push({
+        id: 'task_1',
+        title: 'Задание 1',
+        subtitle: 'Базовая настройка сети, маршрутизации, OSPF, NAT и DNS',
+        blocks: t1Blocks
+      });
+
+      // Задание 2 (data2.js -> window.TASK_2_DATA)
+      let t2Blocks = [];
+      if (window.TASK_2_DATA && Array.isArray(window.TASK_2_DATA.blocks)) {
+        t2Blocks = normalizeBlocks(window.TASK_2_DATA.blocks, 't2');
+      } else if (typeof TASK_2_DATA !== 'undefined' && Array.isArray(TASK_2_DATA.blocks)) {
+        t2Blocks = normalizeBlocks(TASK_2_DATA.blocks, 't2');
+      } else {
+        errors.push('Не загружен файл data2.js (Задание 2).');
+      }
+      tasks.push({
+        id: 'task_2',
+        title: 'Задание 2',
+        subtitle: 'Samba DC, RAID 0, NFS, Chrony, Ansible, Docker, Nginx, DNAT, Яндекс Браузер',
+        blocks: t2Blocks
+      });
+
+      // Задание 3 (data3.js -> window.TASK3_DATA)
+      let t3Blocks = [];
+      if (Array.isArray(window.TASK3_DATA)) {
+        t3Blocks = normalizeBlocks(window.TASK3_DATA, 't3');
+      } else if (typeof TASK3_DATA !== 'undefined' && Array.isArray(TASK3_DATA)) {
+        t3Blocks = normalizeBlocks(TASK3_DATA, 't3');
+      } else {
+        errors.push('Не загружен файл data3.js (Задание 3).');
+      }
+      tasks.push({
+        id: 'task_3',
+        title: 'Задание 3',
+        subtitle: 'Импорт AD, бэкапы, HTTP-аутентификация, HTTPS/CA, iptables, CUPS, Ansible, fail2ban',
+        blocks: t3Blocks
+      });
+
+      const errEl = document.getElementById('load-errors');
+      if (errors.length > 0) {
+        errEl.innerHTML = errors.map(e => '<div class="error-banner">' + e + '</div>').join('');
+      } else {
+        errEl.innerHTML = '';
+      }
+
+      return tasks;
+    }
+
+    const ALL_TASKS = buildTasks();
+    let currentTask = null;
+    let currentBlock = null;
+    let currentQuestionIdx = 0;
+    let hintStep = 0;
+    let isAnswered = false;
+
+    function getCmdKey(blockId, idx) {
+      return blockId + '::' + idx;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasks-list');
+      list.innerHTML = '';
+
+      ALL_TASKS.forEach(task => {
+        let total = 0;
+        let done = 0;
+        task.blocks.forEach(b => {
+          b.commands.forEach((_, idx) => {
+            total++;
+            if (learnedSet.has(getCmdKey(b.id, idx))) done++;
+          });
+        });
+
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const isDone = total > 0 && done === total;
+
+        const card = document.createElement('div');
+        card.className = 'nav-card';
+        card.innerHTML =
+          '<div class="nav-card-top">' +
+            '<div class="nav-card-title">' + escapeHtml(task.title) + '</div>' +
+            '<div class="badge ' + (isDone ? 'done' : '') + '">' + done + ' / ' + total + '</div>' +
+          '</div>' +
+          '<div class="nav-card-sub">' + escapeHtml(task.subtitle) + ' · ' + task.blocks.length + ' блоков</div>' +
+          '<div class="progress-bar"><div class="progress-fill ' + (isDone ? 'done' : '') + '" style="width:' + pct + '%"></div></div>';
+
+        card.onclick = () => openTask(task.id);
+        list.appendChild(card);
+      });
+    }
+
+    function openTask(taskId) {
+      currentTask = ALL_TASKS.find(t => t.id === taskId);
+      if (!currentTask) return;
+
+      document.getElementById('blocks-title').textContent = currentTask.title;
+      document.getElementById('blocks-sub').textContent = currentTask.subtitle;
+
+      renderBlocks();
+      showScreen('screen-blocks');
+    }
+
+    function renderBlocks() {
+      const list = document.getElementById('blocks-list');
+      list.innerHTML = '';
+
+      currentTask.blocks.forEach(block => {
+        const total = block.commands.length;
+        let done = 0;
+        block.commands.forEach((_, idx) => {
+          if (learnedSet.has(getCmdKey(block.id, idx))) done++;
+        });
+
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const isDone = total > 0 && done === total;
+        const savedIdx = savedProgress[block.id] || 0;
+        const resumeNote = savedIdx > 0 && savedIdx < total ? (' · Остановились на ' + (savedIdx + 1) + '/' + total) : '';
+
+        const card = document.createElement('div');
+        card.className = 'nav-card';
+        card.innerHTML =
+          '<div class="nav-card-top">' +
+            '<div class="nav-card-title">' + escapeHtml(block.title) + '</div>' +
+            '<div class="badge ' + (isDone ? 'done' : '') + '">' + done + ' / ' + total + '</div>' +
+          '</div>' +
+          '<div class="nav-card-sub">' + escapeHtml(block.desc || ('Команд: ' + total)) + resumeNote + '</div>' +
+          '<div class="progress-bar"><div class="progress-fill ' + (isDone ? 'done' : '') + '" style="width:' + pct + '%"></div></div>';
+
+        card.onclick = () => openBlock(block.id);
+        list.appendChild(card);
+      });
+    }
+
+    function openBlock(blockId) {
+      currentBlock = currentTask.blocks.find(b => b.id === blockId);
+      if (!currentBlock) return;
+
+      document.getElementById('study-title').textContent = currentBlock.title;
+      document.getElementById('study-sub').textContent = currentBlock.desc || '';
+      document.getElementById('search-input').value = '';
+
+      const saved = savedProgress[currentBlock.id];
+      currentQuestionIdx = (typeof saved === 'number' && saved >= 0 && saved < currentBlock.commands.length) ? saved : 0;
+
+      switchMode('cheat');
+      renderCheat();
+      showScreen('screen-study');
+    }
+
+    function switchMode(mode) {
+      const tabCheat = document.getElementById('tab-cheat');
+      const tabTrain = document.getElementById('tab-train');
+      const viewCheat = document.getElementById('view-cheat');
+      const viewTrain = document.getElementById('view-train');
+
+      if (mode === 'cheat') {
+        tabCheat.classList.add('active');
+        tabTrain.classList.remove('active');
+        viewCheat.classList.remove('hidden');
+        viewTrain.classList.add('hidden');
+        renderCheat();
+      } else {
+        tabTrain.classList.add('active');
+        tabCheat.classList.remove('active');
+        viewTrain.classList.remove('hidden');
+        viewCheat.classList.add('hidden');
+        renderQuestion();
+      }
+    }
+
+    function renderCheat() {
+      const list = document.getElementById('cheat-list');
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      list.innerHTML = '';
+
+      currentBlock.commands.forEach((item, idx) => {
+        if (q && !item.task.toLowerCase().includes(q) && !item.cmd.toLowerCase().includes(q)) {
+          return;
+        }
+        const key = getCmdKey(currentBlock.id, idx);
+        const isLearned = learnedSet.has(key);
+
+        const card = document.createElement('div');
+        card.className = 'cmd-card' + (isLearned ? ' learned' : '');
+        card.innerHTML =
+          '<div class="cmd-desc">' + escapeHtml(item.task) + '</div>' +
+          '<div class="cmd-code">' + escapeHtml(item.cmd) + '</div>' +
+          '<div class="cmd-footer">' +
+            '<button class="learn-toggle ' + (isLearned ? 'active' : '') + '">' +
+              (isLearned ? '✓ Выучено' : 'Отметить выученным') +
+            '</button>' +
+          '</div>';
+
+        card.querySelector('.learn-toggle').onclick = () => {
+          if (learnedSet.has(key)) learnedSet.delete(key);
+          else learnedSet.add(key);
+          saveLearned();
+          renderCheat();
+        };
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderQuestion() {
+      const total = currentBlock.commands.length;
+      if (total === 0) return;
+
+      if (currentQuestionIdx >= total) {
+        currentQuestionIdx = 0;
+      }
+
+      savedProgress[currentBlock.id] = currentQuestionIdx;
+      saveProgress();
+
+      const item = currentBlock.commands[currentQuestionIdx];
+      hintStep = 0;
+      isAnswered = false;
+
+      document.getElementById('train-counter').textContent = 'Вопрос ' + (currentQuestionIdx + 1) + ' из ' + total;
+      document.getElementById('train-task').textContent = item.task;
+
+      const input = document.getElementById('train-input');
+      input.value = '';
+      input.disabled = false;
+
+      const hintBox = document.getElementById('train-hint');
+      hintBox.style.display = 'none';
+      hintBox.textContent = '';
+
+      const fbBox = document.getElementById('train-feedback');
+      fbBox.style.display = 'none';
+      fbBox.className = 'feedback-box';
+      fbBox.innerHTML = '';
+
+      document.getElementById('btn-prev').disabled = (currentQuestionIdx === 0);
+      document.getElementById('btn-hint').disabled = false;
+      document.getElementById('btn-check').textContent = 'Проверить';
+    }
+
+    function showHint() {
+      const item = currentBlock.commands[currentQuestionIdx];
+      const cmd = item.cmd.trim();
+      hintStep++;
+
+      const words = cmd.split(/\s+/);
+      let hintText = '';
+
+      if (words.length === 1) {
+        const len = Math.min(cmd.length, 1 + hintStep * 2);
+        hintText = cmd.slice(0, len) + (len < cmd.length ? '...' : '');
+      } else {
+        const count = Math.min(words.length, hintStep * 2);
+        hintText = words.slice(0, count).join(' ') + (count < words.length ? ' ...' : '');
+      }
+
+      const hintBox = document.getElementById('train-hint');
+      hintBox.textContent = 'Подсказка: ' + hintText;
+      hintBox.style.display = 'block';
+    }
+
+    function normalizeText(s) {
+      return s.trim().replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n\s+/g, '\n');
+    }
+
+    function handleMainTrainBtn() {
+      const total = currentBlock.commands.length;
+      if (!isAnswered) {
+        const item = currentBlock.commands[currentQuestionIdx];
+        const userVal = normalizeText(document.getElementById('train-input').value);
+        const correctVal = normalizeText(item.cmd);
+
+        const fbBox = document.getElementById('train-feedback');
+        isAnswered = true;
+        document.getElementById('btn-hint').disabled = true;
+
+        if (userVal === correctVal) {
+          fbBox.className = 'feedback-box ok';
+          fbBox.innerHTML = '<strong>Верно!</strong> Отличная работа.';
+          learnedSet.add(getCmdKey(currentBlock.id, currentQuestionIdx));
+          saveLearned();
+        } else {
+          fbBox.className = 'feedback-box err';
+          fbBox.innerHTML =
+            '<strong>Есть неточность.</strong> Правильный вариант:' +
+            '<div class="feedback-answer">' + escapeHtml(item.cmd) + '</div>';
+        }
+        fbBox.style.display = 'block';
+
+        if (currentQuestionIdx + 1 < total) {
+          document.getElementById('btn-check').textContent = 'Дальше →';
+        } else {
+          document.getElementById('btn-check').textContent = 'Завершить блок';
+        }
+      } else {
+        if (currentQuestionIdx + 1 < total) {
+          currentQuestionIdx++;
+          renderQuestion();
+        } else {
+          savedProgress[currentBlock.id] = 0;
+          saveProgress();
+          alert('Блок пройден! Возвращаемся к списку блоков.');
+          goBlocks();
+        }
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIdx > 0) {
+        currentQuestionIdx--;
+        renderQuestion();
+      }
+    }
+
+    function resetTrainer() {
+      if (confirm('Начать этот блок в тренажёре заново с 1-го вопроса?')) {
+        currentQuestionIdx = 0;
+        savedProgress[currentBlock.id] = 0;
+        saveProgress();
+        renderQuestion();
+      }
+    }
+
+    function goTasks() {
+      renderTasks();
+      showScreen('screen-tasks');
+    }
+
+    function goBlocks() {
+      renderBlocks();
+      showScreen('screen-blocks');
+    }
+
+    function showScreen(id) {
+      ['screen-tasks', 'screen-blocks', 'screen-study'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
