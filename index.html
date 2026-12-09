@@ -468,7 +468,7 @@
 </div>
   <script>
 const ADMIN_ID = "1491138421";
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1Dwp2eQXl4kgU1AcMCuWLNexqP_3bT2JyQHZT_Zrv3zwaf7A5hbUGTi1P5UhXPCqD/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybM_JZte8uHV7W7yDi7ery52A0nUibBxd9BjhyHF733797N_amajNm1qCu283G72FL/exec";
 
 let tgUser = { id: "", name: "Гость (Браузер)", username: "" };
 let isTelegramApp = false;
@@ -933,7 +933,7 @@ function checkAnswer() {
     sendLog("Верный ответ", logDetails);
   } else if (res.status === "almost") {
     fb.classList.add("feedback-almost");
-    fb.innerHTML = `<strong>Почти верно!</strong> ${escapeHtml(res.reason)}<br>Исправьте команду и нажмите «Проверить» снова, или сравните с эталоном:<pre class="cmd-code" style="margin-top:8px;">${escapeHtml(item.cmd)}</pre>`;
+    fb.innerHTML = `<strong>Почти верно!</strong> ${escapeHtml(res.reason)}<br>Попробуйте исправить команду и нажать «Проверить» ещё раз.`;
     document.getElementById("trainer-next-wrap").classList.remove("hidden");
     sendLog("Почти верный ответ", logDetails);
   } else {
