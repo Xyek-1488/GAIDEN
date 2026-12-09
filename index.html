@@ -933,16 +933,17 @@ function checkAnswer() {
     sendLog("Верный ответ", logDetails);
   } else if (res.status === "almost") {
     fb.classList.add("feedback-almost");
-    fb.innerHTML = `<strong>Почти верно!</strong> ${escapeHtml(res.reason)}<br>Попробуйте исправить команду и нажать «Проверить» ещё раз.`;
+    fb.innerHTML = `<strong>Почти верно!</strong> ${escapeHtml(res.reason)}<br>Исправьте команду и нажмите «Проверить» снова.`;
     document.getElementById("trainer-next-wrap").classList.remove("hidden");
     sendLog("Почти верный ответ", logDetails);
   } else {
     fb.classList.add("feedback-err");
-    fb.innerHTML = `<strong>Неточно.</strong> Правильный вариант:<pre class="cmd-code" style="margin-top:8px;">${escapeHtml(item.cmd)}</pre>`;
+    fb.innerHTML = `<strong>Неточно.</strong> Попробуйте ещё раз или воспользуйтесь кнопкой «Подсказка».`;
     document.getElementById("trainer-next-wrap").classList.remove("hidden");
     sendLog("Неверный ответ", logDetails);
   }
 }
+
 
 function nextQuestion() {
   const block = TASKS[currentTaskIdx].blocks[currentBlockIdx];
