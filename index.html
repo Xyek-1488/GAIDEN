@@ -1264,16 +1264,28 @@ function loadAdminData() {
           div.style.borderColor = "rgba(59, 130, 246, 0.45)";
           div.style.background = "rgba(59, 130, 246, 0.08)";
         }
-        div.innerHTML = `
-          <div class="log-top">
-            <span class="log-user">${escapeHtml(l.name)} ${escapeHtml(l.username)} ${uid ? '(ID: ' + escapeHtml(uid) + ')' : ''}</span>
-            <span class="log-time">${escapeHtml(l.time)}</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
-            <span class="log-action">${escapeHtml(l.action)}${l.details ? ': ' + escapeHtml(l.details) : ''}</span>
-            ${canBan ? `<button class="btn btn-danger btn-sm" onclick="openBanModal('${escapeHtml(uid)}', '${escapeHtml(l.name)}')">⛔ Бан</button>` : ''}
-          </div>
-        `;
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "log-top";
+        topDiv.innerHTML = `<span class="log-user">${escapeHtml(l.name)} ${escapeHtml(l.username)} ${uid ? '(ID: ' + escapeHtml(uid) + ')' : ''}</span><span class="log-time">${escapeHtml(l.time)}</span>`;
+
+        const botDiv = document.createElement("div");
+        botDiv.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;";
+        const actSpan = document.createElement("span");
+        actSpan.className = "log-action";
+        actSpan.textContent = l.action + (l.details ? ": " + l.details : "");
+        botDiv.appendChild(actSpan);
+
+        if (canBan) {
+          const banBtn = document.createElement("button");
+          banBtn.className = "btn btn-danger btn-sm";
+          banBtn.textContent = "⛔ Бан";
+          banBtn.onclick = () => openBanModal(uid, l.name);
+          botDiv.appendChild(banBtn);
+        }
+
+        div.appendChild(topDiv);
+        div.appendChild(botDiv);
         logsList.appendChild(div);
       });
 
@@ -1296,6 +1308,7 @@ function loadAdminData() {
       document.getElementById("admin-stats").textContent = "Ошибка загрузки таблицы";
     });
 }
+
 
 function openBanModal(uid, name) {
   pendingBanUser = { id: uid, name: name };
