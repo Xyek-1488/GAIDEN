@@ -365,6 +365,37 @@
     accent-color: #f97316;
     cursor: pointer;
   }
+  /* Special Symbols & Tab Bar */
+  .sym-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: -6px;
+    margin-bottom: 12px;
+  }
+  .sym-btn {
+    background: #1c1c21;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .sym-btn:active { background: #27272a; transform: scale(0.96); }
+  .sym-btn-tab {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(59, 130, 246, 0.45);
+    color: #93c5fd;
+  }
+  .sym-btn-shake {
+    border-color: var(--red) !important;
+    color: #fca5a5 !important;
+  }
 
 </style>
 </head>
@@ -526,6 +557,17 @@
         <div class="trainer-q" id="trainer-question">Задача</div>
         <div id="trainer-hint" class="hint-box hidden"></div>
         <textarea id="trainer-answer" class="answer-box" placeholder="Введите команду..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                <div class="sym-bar">
+          <button type="button" class="sym-btn sym-btn-tab" id="btn-smart-tab" onclick="handleSmartTab(this)">Tab ⇥</button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '/')">/</button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '-')">-</button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '_')">_</button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '|')">|</button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '>')">></button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '~')">~</button>
+          <button type="button" class="sym-btn" onclick="insertSymbol('trainer-answer', '&quot;')">"</button>
+        </div>
+
         <div id="trainer-feedback" class="feedback-box hidden"></div>
         <div class="trainer-actions" id="trainer-controls">
           <button class="btn" id="btn-prev" onclick="prevQuestion()">← Назад</button>
@@ -566,6 +608,16 @@
       </div>
       <div class="trainer-q" id="exam-question">Задача</div>
       <textarea id="exam-answer" class="answer-box" placeholder="Введите команду..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <div class="sym-bar">
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '/')">/</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '-')">-</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '_')">_</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '|')">|</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '>')">></button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '~')">~</button>
+        <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '&quot;')">"</button>
+      </div>
+
       <div class="exam-actions">
         <button class="btn" id="exam-prev" onclick="examPrev()">← Назад</button>
         <button class="btn btn-primary" id="exam-next" onclick="examNext()">Далее →</button>
@@ -1782,6 +1834,75 @@ function rgbToHex(r, g, b) {
 function hexToRgb(hex) {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : null;
+}
+// === SMART TAB & SPECIAL SYMBOLS ===
+function insertSymbol(textareaId, sym) {
+  const el = document.getElementById(textareaId);
+  if (!el) return;
+  const start = el.selectionStart || 0;
+  const end = el.selectionEnd || 0;
+  const val = el.value;
+  el.value = val.slice(0, start) + sym + val.slice(end);
+  el.focus();
+  el.selectionStart = el.selectionEnd = start + sym.length;
+}
+
+function flashTabError(btn) {
+  if (!btn) btn = document.getElementById("btn-smart-tab");
+  if (!btn) return;
+  btn.classList.add("sym-btn-shake");
+  setTimeout(() => btn.classList.remove("sym-btn-shake"), 250);
+}
+
+function handleSmartTab(btn) {
+  const el = document.getElementById("trainer-answer");
+  if (!el) return;
+
+  const cursor = el.selectionStart || 0;
+  const textBefore = el.value.slice(0, cursor);
+  const textAfter = el.value.slice(el.selectionEnd || cursor);
+
+  // Ищем начатое слово строго перед курсором (без пробелов и переносов в конце)
+  const match = textBefore.match(/([^\s]+)$/);
+  if (!match) {
+    flashTabError(btn);
+    el.focus();
+    return;
+  }
+
+  const prefix = match[1];
+  const block = TASKS[currentTaskIdx].blocks[currentBlockIdx];
+  const qIdx = state.trainerIdx[blockKey(currentTaskIdx, currentBlockIdx)] || 0;
+  const expectedCmd = (block && block.commands[qIdx]) ? block.commands[qIdx].cmd : "";
+
+  // Разбиваем эталонную команду на слова/токены
+  const tokens = expectedCmd.split(/\s+/).filter(Boolean);
+  const found = tokens.find(tok =>
+    tok.toLowerCase().startsWith(prefix.toLowerCase()) && tok.length > prefix.length
+  );
+
+  if (!found) {
+    flashTabError(btn);
+    el.focus();
+    return;
+  }
+
+  const completed = found + (textAfter.startsWith(" ") ? "" : " ");
+  const newBefore = textBefore.slice(0, textBefore.length - prefix.length) + completed;
+  el.value = newBefore + textAfter;
+  el.focus();
+  el.selectionStart = el.selectionEnd = newBefore.length;
+}
+
+// Перехват физической клавиши Tab в поле тренажёра
+const trainerAnsEl = document.getElementById("trainer-answer");
+if (trainerAnsEl) {
+  trainerAnsEl.addEventListener("keydown", function(e) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      handleSmartTab(document.getElementById("btn-smart-tab"));
+    }
+  });
 }
 
     </script>
