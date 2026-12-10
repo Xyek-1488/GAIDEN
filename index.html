@@ -1864,7 +1864,7 @@ function handleSmartTab(btn) {
 
   // Ищем начатое слово строго перед курсором (без пробелов и переносов в конце)
   const match = textBefore.match(/([^\s]+)$/);
-  if (!match) {
+   if (!match || match[1].length < 3) {
     flashTabError(btn);
     el.focus();
     return;
