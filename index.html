@@ -268,6 +268,104 @@
     display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
     background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);
   }
+    /* Theme Customizer */
+  .theme-preview-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    transition: background 0.1s, color 0.1s;
+  }
+  .theme-preview-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .wheel-wrap {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 14px auto;
+    touch-action: none;
+  }
+  #color-wheel {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    cursor: crosshair;
+    display: block;
+  }
+  #wheel-cursor {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+  }
+  .rgb-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 1fr 1fr 1.4fr;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .color-swatch-box {
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .rgb-field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .rgb-field input {
+    width: 100%;
+    background: #1c1c21;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 5px 4px;
+    font-size: 12px;
+    text-align: center;
+    font-family: monospace;
+  }
+  .swatches-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .swatch-btn {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #27272a;
+    cursor: pointer;
+    padding: 0;
+  }
+  .swatch-btn.empty { background: #141417; border-style: dashed; }
+  .brightness-wrap { margin-bottom: 14px; }
+  .brightness-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  input[type=range].bright-slider {
+    width: 100%;
+    accent-color: #f97316;
+    cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -310,6 +408,54 @@
     </div>
   </div>
 </div>
+<div id="theme-modal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width: 400px; max-height: 92vh; overflow-y: auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>🎨 Цвета интерфейса</h3>
+      <button class="btn btn-sm" onclick="resetThemeToDefault()">↺ По умолчанию</button>
+    </div>
+
+    <div class="tabs tabs-3" style="margin-bottom:10px;">
+      <div class="tab active" id="th-tab-bg" onclick="selectThemeTarget('bg')">Фон</div>
+      <div class="tab" id="th-tab-card" onclick="selectThemeTarget('card')">Блоки</div>
+      <div class="tab" id="th-tab-text" onclick="selectThemeTarget('text')">Текст</div>
+    </div>
+
+    <div class="theme-preview-box" id="th-preview-bg">
+      <div style="font-size:11px; opacity:0.75;">Предпросмотр (пример):</div>
+      <div class="theme-preview-card" id="th-preview-card">
+        <div id="th-preview-title" style="font-weight:600; font-size:14px;">Задание 1 · Пример блока</div>
+        <div id="th-preview-sub" style="font-size:12px; opacity:0.75; margin-top:2px;">Так будет выглядеть текст на карточке</div>
+      </div>
+    </div>
+
+    <div class="wheel-wrap" id="wheel-container">
+      <canvas id="color-wheel" width="190" height="190"></canvas>
+      <div id="wheel-cursor"></div>
+    </div>
+
+    <div class="rgb-row">
+      <div class="color-swatch-box" id="th-current-box"></div>
+      <div class="rgb-field">R<input type="number" id="inp-r" min="0" max="255" oninput="onRgbInput()"></div>
+      <div class="rgb-field">G<input type="number" id="inp-g" min="0" max="255" oninput="onRgbInput()"></div>
+      <div class="rgb-field">B<input type="number" id="inp-b" min="0" max="255" oninput="onRgbInput()"></div>
+      <div class="rgb-field">#<input type="text" id="inp-hex" maxlength="6" oninput="onHexInput()"></div>
+    </div>
+
+    <div class="swatches-grid" id="th-swatches"></div>
+
+    <div class="brightness-wrap">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Яркость</div>
+      <input type="range" id="inp-bright" class="bright-slider" min="0" max="100" value="100" oninput="onBrightnessInput()">
+      <div class="brightness-labels"><span>Min</span><span>Max</span></div>
+    </div>
+
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn" onclick="closeThemeModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="saveAndApplyTheme()">Применить</button>
+    </div>
+  </div>
+</div>
 
 <div class="container" id="app-main">
   <!-- VIEW: TASKS -->
@@ -319,7 +465,11 @@
         <h1>Тренажёр ДЭ</h1>
         <div class="subtitle">Выберите задание для подготовки</div>
       </div>
-      <button id="btn-admin" class="btn btn-sm hidden" onclick="openAdmin()">📊 Админка</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+  <button class="btn btn-sm" onclick="openThemeModal()" title="Настройка цветов">🎨</button>
+  <button id="btn-admin" class="btn btn-sm hidden" onclick="openAdmin()">📊 Админка</button>
+</div>
+
     </div>
     <button class="btn btn-exam" onclick="openExamModal()">🎯 Режим Экзамен (случайный блок · 10–25 мин)</button>
     <div id="tasks-list"></div>
@@ -1373,6 +1523,257 @@ if (tgUser.id === ADMIN_ID) {
 checkBanStatus();
 sendLog("Открыл приложение", "Главный экран");
 showTasks();
-</script>
+
+// === CUSTOM THEME PICKER ===
+const DEFAULT_THEME = { bg: "#09090b", card: "#141417", text: "#f4f4f5" };
+const THEME_STORAGE_KEY = "de_trainer_theme_v1";
+const PRESET_COLORS = ["#ef4444", "#eab308", "#22c55e", "#06b6d4", "#2563eb", "#a855f7", "#f97316", "#ffffff"];
+
+let activeTheme = { ...DEFAULT_THEME };
+let draftTheme = { ...DEFAULT_THEME };
+let customSlots = new Array(8).fill(null);
+let currentTarget = "bg";
+let wheelH = 0, wheelS = 0, wheelV = 100;
+
+try {
+  const savedTh = JSON.parse(localStorage.getItem(THEME_STORAGE_KEY));
+  if (savedTh && savedTh.theme) {
+    activeTheme = { ...DEFAULT_THEME, ...savedTh.theme };
+    if (Array.isArray(savedTh.slots)) customSlots = savedTh.slots.slice(0, 8);
+  }
+} catch (e) {}
+
+function applyThemeVars(th) {
+  document.documentElement.style.setProperty("--bg", th.bg);
+  document.documentElement.style.setProperty("--card", th.card);
+  document.documentElement.style.setProperty("--card-hover", th.card);
+  document.documentElement.style.setProperty("--text", th.text);
+  try {
+    if (window.Telegram && Telegram.WebApp) {
+      if (Telegram.WebApp.setHeaderColor) Telegram.WebApp.setHeaderColor(th.bg);
+      if (Telegram.WebApp.setBackgroundColor) Telegram.WebApp.setBackgroundColor(th.bg);
+    }
+  } catch (e) {}
+}
+
+applyThemeVars(activeTheme);
+
+function openThemeModal() {
+  draftTheme = { ...activeTheme };
+  document.getElementById("theme-modal").classList.remove("hidden");
+  drawColorWheel();
+  renderSwatches();
+  selectThemeTarget("bg");
+}
+
+function closeThemeModal() {
+  document.getElementById("theme-modal").classList.add("hidden");
+}
+
+function resetThemeToDefault() {
+  draftTheme = { ...DEFAULT_THEME };
+  activeTheme = { ...DEFAULT_THEME };
+  localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+  applyThemeVars(activeTheme);
+  selectThemeTarget(currentTarget);
+}
+
+function saveAndApplyTheme() {
+  activeTheme = { ...draftTheme };
+  // Save current color to first empty slot if not in presets
+  const curHex = activeTheme[currentTarget].toLowerCase();
+  if (!PRESET_COLORS.includes(curHex) && !customSlots.includes(curHex)) {
+    const emptyIdx = customSlots.indexOf(null);
+    if (emptyIdx !== -1) customSlots[emptyIdx] = curHex;
+    else { customSlots.pop(); customSlots.unshift(curHex); }
+  }
+  localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+  applyThemeVars(activeTheme);
+  closeThemeModal();
+}
+
+function selectThemeTarget(target) {
+  currentTarget = target;
+  ["bg", "card", "text"].forEach(t => {
+    document.getElementById("th-tab-" + t).classList.toggle("active", t === target);
+  });
+  setColorFromHex(draftTheme[target]);
+}
+
+function updatePreviewBox() {
+  const bg = document.getElementById("th-preview-bg");
+  const card = document.getElementById("th-preview-card");
+  bg.style.backgroundColor = draftTheme.bg;
+  bg.style.color = draftTheme.text;
+  card.style.backgroundColor = draftTheme.card;
+  card.style.color = draftTheme.text;
+}
+
+function setColorFromHex(hex) {
+  const rgb = hexToRgb(hex) || { r: 9, g: 9, b: 11 };
+  const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+  wheelH = hsv.h;
+  wheelS = hsv.s;
+  wheelV = hsv.v;
+  document.getElementById("inp-bright").value = Math.round(wheelV);
+  syncColorControls(rgb.r, rgb.g, rgb.b);
+  positionWheelCursor();
+}
+
+function syncColorControls(r, g, b) {
+  const hex = rgbToHex(r, g, b);
+  draftTheme[currentTarget] = hex;
+  document.getElementById("inp-r").value = r;
+  document.getElementById("inp-g").value = g;
+  document.getElementById("inp-b").value = b;
+  document.getElementById("inp-hex").value = hex.slice(1).toUpperCase();
+  document.getElementById("th-current-box").style.backgroundColor = hex;
+  updatePreviewBox();
+}
+
+function onRgbInput() {
+  const r = Math.min(255, Math.max(0, parseInt(document.getElementById("inp-r").value) || 0));
+  const g = Math.min(255, Math.max(0, parseInt(document.getElementById("inp-g").value) || 0));
+  const b = Math.min(255, Math.max(0, parseInt(document.getElementById("inp-b").value) || 0));
+  const hsv = rgbToHsv(r, g, b);
+  wheelH = hsv.h; wheelS = hsv.s; wheelV = hsv.v;
+  document.getElementById("inp-bright").value = Math.round(wheelV);
+  syncColorControls(r, g, b);
+  positionWheelCursor();
+}
+
+function onHexInput() {
+  const val = document.getElementById("inp-hex").value.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{6}$/.test(val)) {
+    setColorFromHex("#" + val);
+  }
+}
+
+function onBrightnessInput() {
+  wheelV = parseFloat(document.getElementById("inp-bright").value);
+  const rgb = hsvToRgb(wheelH, wheelS, wheelV);
+  syncColorControls(rgb.r, rgb.g, rgb.b);
+}
+
+function renderSwatches() {
+  const grid = document.getElementById("th-swatches");
+  grid.innerHTML = "";
+  const all = [...PRESET_COLORS, ...customSlots];
+  all.forEach((col, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "swatch-btn" + (col ? "" : " empty");
+    if (col) {
+      btn.style.backgroundColor = col;
+      btn.onclick = () => setColorFromHex(col);
+    } else {
+      btn.title = "Пустой слот (сохранит текущий цвет)";
+      btn.onclick = () => {
+        customSlots[idx - 8] = draftTheme[currentTarget];
+        renderSwatches();
+      };
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function drawColorWheel() {
+  const canvas = document.getElementById("color-wheel");
+  const ctx = canvas.getContext("2d");
+  const r = canvas.width / 2;
+  const img = ctx.createImageData(canvas.width, canvas.height);
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const dx = x - r, dy = y - r;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const idx = (y * canvas.width + x) * 4;
+      if (dist <= r) {
+        const angle = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+        const sat = (dist / r) * 100;
+        const rgb = hsvToRgb(angle, sat, 100);
+        img.data[idx] = rgb.r;
+        img.data[idx + 1] = rgb.g;
+        img.data[idx + 2] = rgb.b;
+        img.data[idx + 3] = 255;
+      } else {
+        img.data[idx + 3] = 0;
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function positionWheelCursor() {
+  const r = 95;
+  const dist = (wheelS / 100) * r;
+  const rad = (wheelH * Math.PI) / 180;
+  const x = r + dist * Math.cos(rad);
+  const y = r + dist * Math.sin(rad);
+  const cur = document.getElementById("wheel-cursor");
+  cur.style.left = x + "px";
+  cur.style.top = y + "px";
+}
+
+(function initWheelEvents() {
+  const wrap = document.getElementById("wheel-container");
+  if (!wrap) return;
+  let dragging = false;
+  function pick(e) {
+    const rect = wrap.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const r = rect.width / 2;
+    let dx = clientX - rect.left - r;
+    let dy = clientY - rect.top - r;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > r) { dx = (dx / dist) * r; dy = (dy / dist) * r; dist = r; }
+    wheelH = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    wheelS = (dist / r) * 100;
+    const rgb = hsvToRgb(wheelH, wheelS, wheelV);
+    syncColorControls(rgb.r, rgb.g, rgb.b);
+    positionWheelCursor();
+  }
+  wrap.addEventListener("mousedown", e => { dragging = true; pick(e); });
+  window.addEventListener("mousemove", e => { if (dragging) pick(e); });
+  window.addEventListener("mouseup", () => { dragging = false; });
+  wrap.addEventListener("touchstart", e => { dragging = true; pick(e); }, { passive: true });
+  wrap.addEventListener("touchmove", e => { if (dragging) pick(e); }, { passive: true });
+  wrap.addEventListener("touchend", () => { dragging = false; });
+})();
+
+function hsvToRgb(h, s, v) {
+  s /= 100; v /= 100;
+  const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+  let r1 = 0, g1 = 0, b1 = 0;
+  if (h < 60) { r1 = c; g1 = x; }
+  else if (h < 120) { r1 = x; g1 = c; }
+  else if (h < 180) { g1 = c; b1 = x; }
+  else if (h < 240) { g1 = x; b1 = c; }
+  else if (h < 300) { r1 = x; b1 = c; }
+  else { r1 = c; b1 = x; }
+  return { r: Math.round((r1 + m) * 255), g: Math.round((g1 + m) * 255), b: Math.round((b1 + m) * 255) };
+}
+
+function rgbToHsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+  }
+  return { h, s: max === 0 ? 0 : (d / max) * 100, v: max * 100 };
+}
+
+function rgbToHex(r, g, b) {
+  return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToRgb(hex) {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : null;
+}
+
+    </script>
 </body>
 </html>
