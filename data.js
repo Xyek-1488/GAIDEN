@@ -836,7 +836,7 @@ const BLOCKS_DATA = [
       },
       {
         "task": "Вписать в /etc/network/interfaces статическую настройку интерфейса eth0",
-        "cmd": "auto eth0\niface eth0 inet static\naddress 10.10.10.2\nnetmask 255.255.255.224\ngateway 10.10.10.1\ndns-nameservers 8.8.8.8 77.88.8.8"
+        "cmd": "auto eth0\niface eth0 inet manual\nauto eth0.100\niface eth0.100 inet static\naddress 10.10.10.2\nnetmask 255.255.255.224\ngateway 10.10.10.1\ndns-nameservers 8.8.8.8 77.88.8.8\nvlan-raw-device eth0"
       },
       {
         "task": "Применение сети с временным доступом к внешнему DNS",
