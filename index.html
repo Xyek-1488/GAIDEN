@@ -443,6 +443,9 @@
     </div>
 
     <div class="swatches-grid" id="th-swatches"></div>
+    <div style="display:flex; justify-content:flex-end; margin-top:-6px; margin-bottom:12px;">
+      <button class="btn btn-sm" onclick="clearLastSixSwatches()">🧹 Очистить палитру</button>
+    </div>
 
     <div class="brightness-wrap">
       <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Яркость</div>
@@ -1653,6 +1656,13 @@ function onBrightnessInput() {
   wheelV = parseFloat(document.getElementById("inp-bright").value);
   const rgb = hsvToRgb(wheelH, wheelS, wheelV);
   syncColorControls(rgb.r, rgb.g, rgb.b);
+}
+function clearLastSixSwatches() {
+  for (let i = 2; i < 8; i++) {
+    customSlots[i] = null;
+  }
+  localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+  renderSwatches();
 }
 
 function renderSwatches() {
