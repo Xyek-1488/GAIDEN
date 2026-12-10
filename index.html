@@ -807,6 +807,7 @@ try {
 
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  syncProgressToCloud();
 }
 
 function cmdKey(tIdx, bIdx, cIdx) { return tIdx + "_" + bIdx + "_" + cIdx; }
@@ -1904,6 +1905,105 @@ if (trainerAnsEl) {
     }
   });
 }
+// === TELEGRAM CLOUDSTORAGE SYNC ===
+const CLOUD_LEARNED_KEY = "de_learned_v1";
+const CLOUD_STEP_KEY = "de_steps_v1";
+const CLOUD_THEME_KEY = "de_theme_v1";
+
+function getCloudStorage() {
+  try {
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.CloudStorage) {
+      return Telegram.WebApp.CloudStorage;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function syncProgressToCloud() {
+  const cs = getCloudStorage();
+  if (!cs) return;
+  try {
+    const learnedStr = Object.keys(state.learned).filter(k => state.learned[k]).join(",");
+    const stepsStr = JSON.stringify(state.trainerIdx || {});
+    cs.setItem(CLOUD_LEARNED_KEY, learnedStr);
+    if (stepsStr.length < 4000) {
+      cs.setItem(CLOUD_STEP_KEY, stepsStr);
+    }
+  } catch (e) {}
+}
+
+function syncThemeToCloud() {
+  const cs = getCloudStorage();
+  if (!cs) return;
+  try {
+    const payload = JSON.stringify({ theme: activeTheme, slots: customSlots });
+    if (payload.length < 4000) {
+      cs.setItem(CLOUD_THEME_KEY, payload);
+    }
+  } catch (e) {}
+}
+
+function loadFromCloudStorage() {
+  const cs = getCloudStorage();
+  if (!cs) return;
+
+  cs.getItems([CLOUD_LEARNED_KEY, CLOUD_STEP_KEY, CLOUD_THEME_KEY], function(err, values) {
+    if (err || !values) return;
+    let changed = false;
+
+    // 1. Объединяем выученные команды (локальные + облачные)
+    if (values[CLOUD_LEARNED_KEY]) {
+      const cloudKeys = values[CLOUD_LEARNED_KEY].split(",").filter(Boolean);
+      cloudKeys.forEach(k => {
+        if (!state.learned[k]) {
+          state.learned[k] = true;
+          changed = true;
+        }
+      });
+    }
+
+    // 2. Подтягиваем шаги тренажёра, если локально блок ещё не начат
+    if (values[CLOUD_STEP_KEY]) {
+      try {
+        const cloudSteps = JSON.parse(values[CLOUD_STEP_KEY]);
+        Object.keys(cloudSteps).forEach(bKey => {
+          if (!state.trainerIdx[bKey] && cloudSteps[bKey] > 0) {
+            state.trainerIdx[bKey] = cloudSteps[bKey];
+            changed = true;
+          }
+        });
+      } catch (e) {}
+    }
+
+    // 3. Подтягиваем сохранённую тему оформления из облака
+    if (values[CLOUD_THEME_KEY]) {
+      try {
+        const cloudTh = JSON.parse(values[CLOUD_THEME_KEY]);
+        if (cloudTh && cloudTh.theme) {
+          activeTheme = { ...DEFAULT_THEME, ...cloudTh.theme };
+          if (Array.isArray(cloudTh.slots)) customSlots = cloudTh.slots.slice(0, 8);
+          localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+          applyThemeVars(activeTheme);
+        }
+      } catch (e) {}
+    }
+
+    if (changed) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (currentView === "tasks") showTasks();
+      else if (currentView === "blocks") showBlocks(currentTaskIdx);
+      else if (currentView === "study") {
+        updateStudyBadge();
+        if (currentMode === "cheat") renderCheatSheet();
+      }
+    }
+    // Отправляем объединённый результат обратно в облако
+    syncProgressToCloud();
+  });
+}
+
+// Запускаем синхронизацию при старте приложения
+loadFromCloudStorage();
 
     </script>
 </body>
