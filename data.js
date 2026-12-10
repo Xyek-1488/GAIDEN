@@ -974,7 +974,7 @@ const BLOCKS_DATA = [
       },
       {
         "task": "Вписать в /etc/network/interfaces автоматическое получение адреса по DHCP",
-        "cmd": "auto eth0\niface eth0 inet dhcp"
+        "cmd": "auto eth0\niface eth0 inet manual\nauto eth0.200\niface eth0.200 inet dhcp\nvlan-raw-device eth0"
       },
       {
         "task": "Применение настроек DHCP",
