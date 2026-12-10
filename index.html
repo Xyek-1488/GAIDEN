@@ -1630,6 +1630,7 @@ function resetThemeToDefault() {
   draftTheme = { ...DEFAULT_THEME };
   activeTheme = { ...DEFAULT_THEME };
   localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+  syncThemeToCloud();
   applyThemeVars(activeTheme);
   selectThemeTarget(currentTarget);
 }
@@ -1644,6 +1645,7 @@ function saveAndApplyTheme() {
     else { customSlots.pop(); customSlots.unshift(curHex); }
   }
   localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+  syncThemeToCloud();
   applyThemeVars(activeTheme);
   closeThemeModal();
 }
@@ -1715,6 +1717,7 @@ function clearLastSixSwatches() {
     customSlots[i] = null;
   }
   localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: activeTheme, slots: customSlots }));
+  syncThemeToCloud();
   renderSwatches();
 }
 
