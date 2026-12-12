@@ -662,11 +662,13 @@
         <div class="subtitle" id="admin-stats">Загрузка данных...</div>
       </div>
     </div>
-    <div class="tabs tabs-3">
+        <div class="tabs" style="grid-template-columns: repeat(4, 1fr);">
       <div class="tab active" id="admin-tab-logs" onclick="switchAdminTab('logs')">События</div>
-      <div class="tab" id="admin-tab-hard" onclick="switchAdminTab('hard')">Топ ошибок</div>
-      <div class="tab" id="admin-tab-bans" onclick="switchAdminTab('bans')">Чёрный список</div>
+      <div class="tab" id="admin-tab-hard" onclick="switchAdminTab('hard')">Ошибки</div>
+      <div class="tab" id="admin-tab-bans" onclick="switchAdminTab('bans')">Бан</div>
+      <div class="tab" id="admin-tab-tech" onclick="switchAdminTab('tech')">🛠 Тех</div>
     </div>
+
     <div id="admin-logs-wrap">
       <div id="admin-logs-list"></div>
     </div>
@@ -681,6 +683,21 @@
       </div>
       <div id="admin-bans-list"></div>
     </div>
+        <div id="admin-tech-wrap" class="hidden">
+      <div class="trainer-box" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>Статус техработ:</strong>
+          <span class="badge" id="admin-tech-status-badge">Выключены</span>
+        </div>
+        <textarea id="admin-tech-msg" class="text-input" rows="3" style="margin-bottom:10px;" placeholder="Текст объявления для пользователей...">🛠 Ведутся технические работы по обновлению тренажёра. Скоро всё снова заработает!</textarea>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button class="btn btn-danger" onclick="toggleTechMode(true)">⛔ Включить + рассылка</button>
+          <button class="btn btn-success" onclick="toggleTechMode(false)">✅ Выключить + рассылка</button>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="sendCustomBroadcast()">📢 Отправить только сообщение в бот</button>
+      </div>
+    </div>
+
   </div>
 </div>
   <script>
@@ -1401,14 +1418,14 @@ function openAdmin() {
 }
 
 function switchAdminTab(tab) {
-  document.getElementById("admin-tab-logs").classList.toggle("active", tab === "logs");
-  document.getElementById("admin-tab-hard").classList.toggle("active", tab === "hard");
-  document.getElementById("admin-tab-bans").classList.toggle("active", tab === "bans");
-
-  document.getElementById("admin-logs-wrap").classList.toggle("hidden", tab !== "logs");
-  document.getElementById("admin-hard-wrap").classList.toggle("hidden", tab !== "hard");
-  document.getElementById("admin-bans-wrap").classList.toggle("hidden", tab !== "bans");
+  ["logs", "hard", "bans", "tech"].forEach(t => {
+    const tabEl = document.getElementById("admin-tab-" + t);
+    const wrapEl = document.getElementById("admin-" + t + "-wrap");
+    if (tabEl) tabEl.classList.toggle("active", t === tab);
+    if (wrapEl) wrapEl.classList.toggle("hidden", t !== tab);
+  });
 }
+
 
 function renderHardQuestions(logs) {
   const statsMap = {};
