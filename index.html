@@ -226,7 +226,7 @@
     border-radius: 12px;
     padding: 12px;
     margin-bottom: 10px;
-    background: #101014;
+    background: var(--card);
   }
   .exam-review-item.ok { border-color: rgba(34, 197, 94, 0.4); }
   .exam-review-item.almost { border-color: rgba(249, 115, 22, 0.45); }
@@ -604,11 +604,12 @@
     <div class="trainer-box" id="exam-card">
       <div class="trainer-meta">
         <span id="exam-step">Вопрос 1 из 1</span>
-        <span style="color:#93c5fd;">Без подсказок</span>
+         <span style="opacity: 0.75;">Без подсказок</span>
       </div>
       <div class="trainer-q" id="exam-question">Задача</div>
       <textarea id="exam-answer" class="answer-box" placeholder="Введите команду..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
             <div class="sym-bar">
+        <button type="button" class="sym-btn sym-btn-tab" id="btn-exam-tab" onclick="handleExamSmartTab(this)">Tab ⇥</button>
         <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '/')">/</button>
         <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '-')">-</button>
         <button type="button" class="sym-btn" onclick="insertSymbol('exam-answer', '_')">_</button>
