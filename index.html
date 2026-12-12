@@ -1933,6 +1933,52 @@ if (trainerAnsEl) {
     }
   });
 }
+    function handleExamSmartTab(btn) {
+  const el = document.getElementById("exam-answer");
+  if (!el || !examState) return;
+
+  const cursor = el.selectionStart || 0;
+  const textBefore = el.value.slice(0, cursor);
+  const textAfter = el.value.slice(el.selectionEnd || cursor);
+
+  const match = textBefore.match(/([^\s]+)$/);
+  if (!match || match[1].length < 3) {
+    flashTabError(btn);
+    el.focus();
+    return;
+  }
+
+  const prefix = match[1];
+  const expectedCmd = (examState.commands[examState.idx]) ? examState.commands[examState.idx].cmd : "";
+
+  const tokens = expectedCmd.split(/\s+/).filter(Boolean);
+  const found = tokens.find(tok =>
+    tok.toLowerCase().startsWith(prefix.toLowerCase()) && tok.length > prefix.length
+  );
+
+  if (!found) {
+    flashTabError(btn);
+    el.focus();
+    return;
+  }
+
+  const completed = found + (textAfter.startsWith(" ") ? "" : " ");
+  const newBefore = textBefore.slice(0, textBefore.length - prefix.length) + completed;
+  el.value = newBefore + textAfter;
+  el.focus();
+  el.selectionStart = el.selectionEnd = newBefore.length;
+}
+
+const examAnsEl = document.getElementById("exam-answer");
+if (examAnsEl) {
+  examAnsEl.addEventListener("keydown", function(e) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      handleExamSmartTab(document.getElementById("btn-exam-tab"));
+    }
+  });
+}
+
 // === TELEGRAM CLOUDSTORAGE SYNC ===
 const CLOUD_LEARNED_KEY = "de_learned_v1";
 const CLOUD_STEP_KEY = "de_steps_v1";
