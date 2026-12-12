@@ -490,6 +490,14 @@
     </div>
   </div>
 </div>
+<div id="tech-screen" class="hidden" style="position:fixed; inset:0; background:var(--bg); z-index:9998; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+  <div style="font-size:48px; margin-bottom:12px;">🛠</div>
+  <h2>Ведутся технические работы</h2>
+  <div id="tech-message-text" style="background:rgba(249, 115, 22, 0.14); border:1px solid rgba(249, 115, 22, 0.4); border-radius:12px; padding:14px; margin:16px 0; max-width:400px; width:100%; color:#fed7aa; font-size:14px;">
+    Идёт обновление тренажёра. Скоро всё снова заработает!
+  </div>
+  <button class="btn btn-primary" onclick="location.reload()">↻ Проверить снова</button>
+</div>
 
 <div class="container" id="app-main">
   <!-- VIEW: TASKS -->
@@ -504,6 +512,9 @@
   <button id="btn-admin" class="btn btn-sm hidden" onclick="openAdmin()">📊 Админка</button>
 </div>
 
+    </div>
+        <div id="admin-tech-banner" class="hidden" style="background:rgba(249, 115, 22, 0.15); border:1px solid rgba(249, 115, 22, 0.45); color:#fed7aa; padding:10px 12px; border-radius:12px; font-size:12px; margin-bottom:12px;">
+      ⚠️ <strong>Режим техработ включён.</strong> Для обычных пользователей вход закрыт (выключить: <code>/tech_off</code> в боте).
     </div>
     <button class="btn btn-exam" onclick="openExamModal()">🎯 Режим Экзамен (случайный блок · 10–25 мин)</button>
     <div id="tasks-list"></div>
@@ -756,14 +767,27 @@ function sendLog(action, details) {
 }
 
 function checkBanStatus() {
-  if (!SCRIPT_URL || SCRIPT_URL.indexOf("http") !== 0 || !tgUser.id || tgUser.id === ADMIN_ID) return;
+  if (!SCRIPT_URL || !tgUser.id) return;
   fetch(SCRIPT_URL + "?action=check&userId=" + encodeURIComponent(tgUser.id))
     .then(r => r.json())
     .then(data => {
-      if (data && data.banned) {
+      if (!data) return;
+      // 1. Проверка бана (для всех, кроме админа)
+      if (data.banned && tgUser.id !== ADMIN_ID) {
         document.getElementById("ban-reason-text").textContent = data.reason || "Причина не указана";
         document.getElementById("ban-screen").classList.remove("hidden");
         document.getElementById("app-main").classList.add("hidden");
+        return;
+      }
+      // 2. Проверка режима техработ
+      if (data.tech && data.tech.enabled) {
+        if (tgUser.id === ADMIN_ID) {
+          document.getElementById("admin-tech-banner").classList.remove("hidden");
+        } else {
+          document.getElementById("tech-message-text").textContent = data.tech.message || "Идёт обновление тренажёра. Скоро всё снова заработает!";
+          document.getElementById("tech-screen").classList.remove("hidden");
+          document.getElementById("app-main").classList.add("hidden");
+        }
       }
     })
     .catch(() => {});
