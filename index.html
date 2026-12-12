@@ -1470,6 +1470,17 @@ function loadAdminData() {
     .then(data => {
       const logs = data.logs || [];
       const bans = data.bans || [];
+            if (data.tech) {
+        const stBadge = document.getElementById("admin-tech-status-badge");
+        if (stBadge) {
+          stBadge.textContent = data.tech.enabled ? "ВКЛЮЧЕНЫ" : "Выключены";
+          stBadge.style.color = data.tech.enabled ? "#fca5a5" : "#86efac";
+        }
+        if (data.tech.enabled && data.tech.message) {
+          document.getElementById("admin-tech-msg").value = data.tech.message;
+        }
+      }
+
       const uniqueIds = new Set(logs.map(l => String(l.userId)).filter(Boolean));
       document.getElementById("admin-stats").textContent = `Уникальных пользователей: ${uniqueIds.size} · В бане: ${bans.length}`;
 
@@ -2078,6 +2089,43 @@ function loadFromCloudStorage() {
 
 // Запускаем синхронизацию при старте приложения
 loadFromCloudStorage();
+function toggleTechMode(enable) {
+  const msg = document.getElementById("admin-tech-msg").value.trim();
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      cmd: "tech",
+      requesterId: ADMIN_ID,
+      enabled: enable,
+      message: msg,
+      notify: true
+    })
+  }).then(() => {
+    alert(enable ? "Режим техработ включён, рассылка отправлена!" : "Режим техработ выключен!");
+    const banner = document.getElementById("admin-tech-banner");
+    if (banner) banner.classList.toggle("hidden", !enable);
+    setTimeout(loadAdminData, 800);
+  }).catch(() => {});
+}
+
+function sendCustomBroadcast() {
+  const msg = document.getElementById("admin-tech-msg").value.trim();
+  if (!msg) return alert("Введите текст сообщения!");
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      cmd: "broadcast",
+      requesterId: ADMIN_ID,
+      message: msg
+    })
+  }).then(() => {
+    alert("Сообщение отправлено всем пользователям в бот!");
+  }).catch(() => {});
+}
 
     </script>
 </body>
