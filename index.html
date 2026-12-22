@@ -121,6 +121,15 @@
     border-radius: 999px;
     transition: width 0.25s ease;
   }
+  .sticky-study-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    padding-top: 6px;
+    padding-bottom: 8px;
+    margin-top: -6px;
+  }
 
   .tabs {
     display: grid;
@@ -547,10 +556,13 @@
       </div>
     </div>
 
-    <div class="tabs">
+      <div class="sticky-study-tabs">
+    <div class="tabs" style="margin-bottom: 0;">
       <div class="tab active" id="tab-cheat" onclick="switchMode('cheat')">Шпаргалка</div>
       <div class="tab" id="tab-train" onclick="switchMode('train')">Тренажёр</div>
     </div>
+  </div>
+
 
     <div id="mode-cheat">
       <div class="search-wrap">
@@ -991,7 +1003,15 @@ function updateStudyBadge() {
   else badge.classList.remove("badge-done");
 }
 
+let cheatScrollPos = {};
+
 function switchMode(mode) {
+  const bKey = blockKey(currentTaskIdx, currentBlockIdx);
+
+  if (currentMode === "cheat" && mode === "train") {
+    cheatScrollPos[bKey] = window.scrollY || document.documentElement.scrollTop || 0;
+  }
+
   currentMode = mode;
   document.getElementById("tab-cheat").classList.toggle("active", mode === "cheat");
   document.getElementById("tab-train").classList.toggle("active", mode === "train");
@@ -1000,11 +1020,17 @@ function switchMode(mode) {
 
   if (mode === "cheat") {
     renderCheatSheet();
+    const savedY = cheatScrollPos[bKey] || 0;
+    requestAnimationFrame(() => {
+      window.scrollTo(0, savedY);
+    });
   } else {
+    window.scrollTo(0, 0);
     sendLog("Запустил тренажёр", `${TASKS[currentTaskIdx].title} → ${TASKS[currentTaskIdx].blocks[currentBlockIdx].title}`);
     renderTrainer();
   }
 }
+
 
 function escapeHtml(str) {
   return String(str)
