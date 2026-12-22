@@ -405,6 +405,34 @@
     border-color: var(--red) !important;
     color: #fca5a5 !important;
   }
+  /* Unlearned Filter Toggle */
+  .cheat-filter-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .cheat-filter-row .search-wrap {
+    flex: 1;
+    margin-bottom: 0;
+  }
+  .filter-toggle-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .filter-toggle-btn.active {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(59, 130, 246, 0.5);
+    color: #93c5fd;
+  }
 
 </style>
 </head>
@@ -563,13 +591,15 @@
     </div>
   </div>
 
-
-    <div id="mode-cheat">
+      <div id="mode-cheat">
+    <div class="cheat-filter-row">
       <div class="search-wrap">
-        <input type="text" id="search-input" class="search-input" placeholder="Поиск по команде или описанию..." oninput="renderCheatSheet()">
+        <input type="text" id="search-input" class="search-input" placeholder="Поиск по команде..." oninput="renderCheatSheet()">
       </div>
-      <div id="cheat-list"></div>
+      <button type="button" class="filter-toggle-btn" id="btn-filter-unlearned" onclick="toggleUnlearnedFilter()">Невыученные</button>
     </div>
+    <div id="cheat-list"></div>
+  </div>
 
     <div id="mode-train" class="hidden">
       <div class="trainer-box" id="trainer-card">
@@ -1040,16 +1070,43 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+let hideLearnedInCheat = false;
+
+function toggleUnlearnedFilter() {
+  hideLearnedInCheat = !hideLearnedInCheat;
+  const btn = document.getElementById("btn-filter-unlearned");
+  if (btn) btn.classList.toggle("active", hideLearnedInCheat);
+  renderCheatSheet();
+}
+
 function renderCheatSheet() {
   const block = TASKS[currentTaskIdx].blocks[currentBlockIdx];
   const query = document.getElementById("search-input").value.trim().toLowerCase();
   const container = document.getElementById("cheat-list");
   container.innerHTML = "";
 
+  // Считаем сколько команд в блоке ещё не выучено
+  let unlearnedCount = 0;
+  block.commands.forEach((_, cIdx) => {
+    if (!state.learned[cmdKey(currentTaskIdx, currentBlockIdx, cIdx)]) unlearnedCount++;
+  });
+
+  const filterBtn = document.getElementById("btn-filter-unlearned");
+  if (filterBtn) {
+    filterBtn.textContent = `Невыученные (${unlearnedCount})`;
+    filterBtn.classList.toggle("active", hideLearnedInCheat);
+  }
+
+  let shownCount = 0;
+
   block.commands.forEach((item, cIdx) => {
-    if (query && !item.task.toLowerCase().includes(query) && !item.cmd.toLowerCase().includes(query)) return;
     const key = cmdKey(currentTaskIdx, currentBlockIdx, cIdx);
     const isLearned = !!state.learned[key];
+
+    if (hideLearnedInCheat && isLearned) return;
+    if (query && !item.task.toLowerCase().includes(query) && !item.cmd.toLowerCase().includes(query)) return;
+
+    shownCount++;
 
     const div = document.createElement("div");
     div.className = "cmd-card" + (isLearned ? " learned" : "");
@@ -1064,7 +1121,22 @@ function renderCheatSheet() {
     `;
     container.appendChild(div);
   });
+
+  if (shownCount === 0) {
+    if (hideLearnedInCheat && unlearnedCount === 0 && !query) {
+      container.innerHTML = `
+        <div class="trainer-box" style="text-align:center; padding:24px 16px;">
+          <div style="font-size:32px; margin-bottom:8px;">🎉</div>
+          <div style="font-weight:600; margin-bottom:6px;">Все команды этого блока изучены!</div>
+          <button class="btn btn-sm" style="margin-top:8px;" onclick="toggleUnlearnedFilter()">Показать все команды</button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `<div class="subtitle" style="text-align:center; padding:20px;">Ничего не найдено</div>`;
+    }
+  }
 }
+
 
 function toggleLearned(cIdx) {
   const key = cmdKey(currentTaskIdx, currentBlockIdx, cIdx);
